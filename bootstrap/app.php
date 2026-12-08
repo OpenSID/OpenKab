@@ -141,6 +141,7 @@ return Application::configure(
         $middleware->statefulApi();
         $middleware->throttleApi('api');
     })
+    ->withEvents(discover: false)
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash([
             'current_password',

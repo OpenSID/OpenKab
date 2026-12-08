@@ -5,6 +5,10 @@ namespace App\Providers;
 use App\Enums\SsoStatusEnum;
 use App\Http\Transformers\IdentitasTransformer;
 use App\Http\Transformers\SettingTransformer;
+use App\Listeners\FailedLoginListener;
+use App\Listeners\LoginListener;
+use App\Listeners\LogoutListener;
+use App\Listeners\MenuListener;
 use App\Models\Identitas;
 use App\Models\Setting;
 use App\Models\User;
@@ -12,10 +16,14 @@ use App\Observers\UserObserver;
 use App\Observers\VisitorObserver;
 use App\Services\SsoAuditLogger;
 use Exception;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -23,6 +31,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use JeroenNoten\LaravelAdminLte\Events\BuildingMenu;
 use League\Fractal\Serializer\JsonApiSerializer;
 use Shetabit\Visitor\Models\Visit;
 
@@ -44,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureObservers();
+        $this->configureListeners();
         $this->configureRateLimiting();
         $this->bootHttps();
         $this->addValidation();
@@ -89,6 +99,18 @@ class AppServiceProvider extends ServiceProvider
     {
         User::observe(UserObserver::class);
         Visit::observe(VisitorObserver::class);
+    }
+
+    /**
+     * Daftarkan listener secara eksplisit. Auto-discovery Laravel tidak bisa dipakai
+     * pada tenant multisite dengan folder app di-symlink (lihat issue #1329).
+     */
+    protected function configureListeners(): void
+    {
+        Event::listen(BuildingMenu::class, MenuListener::class);
+        Event::listen(Login::class, LoginListener::class);
+        Event::listen(Failed::class, FailedLoginListener::class);
+        Event::listen(Logout::class, LogoutListener::class);
     }
 
     protected function configureRateLimiting(): void

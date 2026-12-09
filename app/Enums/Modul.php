@@ -22,6 +22,20 @@ final class Modul extends Enum
 
     const Menu = [
         [
+            'text' => 'Dasbor',
+            'icon' => 'fa fa-home',
+            'permission' => 'dasbor',
+            'can' => 'dasbor-read',
+            'url' => 'dasbor',
+        ],
+        [
+            'text' => 'Dasbor Demografi',
+            'icon' => 'fa fa-home',
+            'permission' => 'dasbor-demografi',
+            'can' => 'dasbor-demografi-read',
+            'url' => 'dasbor-demografi',
+        ],
+        [
             'text' => 'Profile Kependudukan',
             'icon' => 'fa fa-users',
             'permission' => 'datapokok',
@@ -113,7 +127,7 @@ final class Modul extends Enum
                     'text' => 'Desa Aktif',
                     'url' => 'laporan/desa-aktif',
                     'permission' => 'laporan-desa-aktif',
-                ],                
+                ],
             ],
         ],
         [
@@ -123,8 +137,8 @@ final class Modul extends Enum
             'submenu' => [
                 [
                     'text' => 'Statistik',
-                    'icon' => 'fa fa-chart-pie',                    
-                    'submenu' => [                        
+                    'icon' => 'fa fa-chart-pie',
+                    'submenu' => [
                         [
                             'text' => 'Pangan',
                             'url' => 'data-presisi/statistik/pangan',
@@ -183,8 +197,8 @@ final class Modul extends Enum
                             'text' => 'Adat',
                             'url' => 'data-presisi/statistik/adat',
                             'permission' => 'statistik-datapresisi-adat',
-                        ]
-                    ]
+                        ],
+                    ],
                 ],
                 [
                     'icon' => 'far fa-fw fa-circle',
@@ -227,13 +241,13 @@ final class Modul extends Enum
                     'text' => 'Ketenagakerjaan',
                     'url' => 'data-presisi/ketenagakerjaan',
                     'permission' => 'datapresisi-ketenagakerjaan',
-                ], 
+                ],
                 [
                     'icon' => 'far fa-fw fa-circle',
                     'text' => 'Adat',
                     'url' => 'data-presisi/adat',
                     'permission' => 'datapresisi-adat',
-                ],                
+                ],
                 [
                     'icon' => 'far fa-fw fa-circle',
                     'text' => 'Agama',
@@ -245,7 +259,7 @@ final class Modul extends Enum
                     'text' => 'Seni Budaya',
                     'url' => 'data-presisi/seni-budaya',
                     'permission' => 'datapresisi-seni-budaya',
-                ],                               
+                ],
                 [
                     'icon' => 'far fa-fw fa-circle',
                     'text' => 'Pariwisata',
@@ -257,8 +271,8 @@ final class Modul extends Enum
                     'text' => 'Data Infrastruktur',
                     'url' => 'data-pokok/infrastruktur',
                     'permission' => 'datapokok-infrastruktur',
-                ],                                                
-                 [
+                ],
+                [
                     'icon' => 'far fa-fw fa-circle',
                     'text' => 'Laporan Pengisian',
                     'url' => 'data-presisi/laporan',
@@ -269,6 +283,61 @@ final class Modul extends Enum
                     'text' => 'Laporan Pengisian Perdesa',
                     'url' => 'data-presisi/laporan/perdesa',
                     'permission' => 'datapresisi-laporan',
+                ],
+            ],
+        ],
+        [
+            'text' => 'DataSpasial',
+            'icon' => 'fas fa-map',
+            'permission' => 'dataspasial',
+            'submenu' => [
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Skema DataSpasial',
+                    'url' => 'dataspasial/skema',
+                    'permission' => 'dataspasial-skema',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Peta Gabungan',
+                    'url' => 'dataspasial/peta',
+                    'permission' => 'dataspasial-peta',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Dasbor DataSpasial',
+                    'url' => 'dataspasial/dasbor',
+                    'permission' => 'dataspasial-dasbor',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Impor Data',
+                    'url' => 'dataspasial/impor',
+                    'permission' => 'dataspasial-impor',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Daftar Data Hasil Impor',
+                    'url' => 'dataspasial/impor/daftar',
+                    'permission' => 'dataspasial-impor',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Monitoring',
+                    'url' => 'dataspasial/monitoring',
+                    'permission' => 'dataspasial-monitoring',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Log Entri',
+                    'url' => 'dataspasial/audit',
+                    'permission' => 'dataspasial-audit',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Status Desa',
+                    'url' => 'dataspasial/desa',
+                    'permission' => 'dataspasial-desa',
                 ],
             ],
         ],
@@ -332,6 +401,12 @@ final class Modul extends Enum
                     'text' => 'Artikel',
                     'url' => 'master/artikel',
                     'permission' => 'master-data-artikel',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Audit Akses SSO',
+                    'url' => 'sso/audit',
+                    'permission' => 'sso-audit-read',
                 ],
             ],
         ],

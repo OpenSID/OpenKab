@@ -5,6 +5,7 @@
 /public/favicon.png
 /public/favicon.ico
 /storage/*.key
+/storage/sso/
 /vendor
 .env
 .env.testing
@@ -37,5 +38,8 @@ graphify-out
 docs
 specs/
 .opencode/
+.gemini/
 .specify/
 storage/sso
+.claude/
+CLAUDE.md

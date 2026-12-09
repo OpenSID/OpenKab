@@ -168,18 +168,18 @@ function ambilBerkas($pathBerkas, $tampil = true)
                 break;
         }
 
-        // Generate the server headers
-        header('Content-Type: '.$mime);
-        header('Content-Disposition: inline; filename="'.Str::random(10).'"');
-        header('Expires: 0');
-        header('Content-Transfer-Encoding: binary');
-        header('Content-Length: '.filesize($pathBerkas));
-        header('Cache-Control: private, no-transform, no-store, must-revalidate');
-
-        return readfile($pathBerkas);
+        // Kembalikan response Laravel agar header dan body dikirim oleh siklus response
+        // (bukan dengan header()/readfile() langsung, yang memicu "headers already sent").
+        return response()->file($pathBerkas, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="'.Str::random(10).'"',
+            'Expires' => '0',
+            'Content-Transfer-Encoding' => 'binary',
+            'Cache-Control' => 'private, no-transform, no-store, must-revalidate',
+        ]);
     }
 
-    response()->download(storage_path($pathBerkas));
+    return response()->download(storage_path($pathBerkas));
 }
 
 if (! function_exists('default_favicon')) {

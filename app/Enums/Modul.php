@@ -525,6 +525,12 @@ final class Modul extends Enum
                     'icon' => 'far fa-fw fa-circle',
                     'url' => 'pengaturan/otp',
                 ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Database',
+                    'url' => 'pengaturan/database',
+                    'permission' => 'pengaturan-database',
+                ],
             ],
         ],
     ];

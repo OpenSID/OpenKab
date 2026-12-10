@@ -2,7 +2,6 @@
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Intervention\Image\ImageManager;
 
 define('SASARAN', serialize([
@@ -134,52 +133,16 @@ function ambilBerkas($pathBerkas, $tampil = true)
         $pathBerkas = public_path('assets/img/opensid_logo.png');
     }
 
-    // Kalau $tampil, tampilkan secara inline.
+    // Kalau $tampil, tampilkan secara inline. Kembalikan Response Laravel
+    // (bukan header()/readfile()) agar siklus response tidak gagal dengan
+    // "headers already sent" saat Laravel mengirim header.
     if ($tampil) {
-        $pathinfo = pathinfo($pathBerkas);
-        // Set the default MIME type to send
-        switch ($pathinfo['extension']) {
-            case 'gif':
-                $mime = 'image/gif';
-                break;
-
-            case 'png':
-                $mime = 'image/png';
-                break;
-
-            case 'jpeg':
-                $mime = 'image/jpeg';
-                break;
-
-            case 'jpg':
-                $mime = 'image/jpeg';
-                break;
-
-            case 'svg':
-                $mime = 'image/svg+xml';
-                break;
-
-            case 'pdf':
-                $mime = 'application/pdf';
-                break;
-
-            default:
-                $mime = 'application/octet-stream';
-                break;
-        }
-
-        // Generate the server headers
-        header('Content-Type: '.$mime);
-        header('Content-Disposition: inline; filename="'.Str::random(10).'"');
-        header('Expires: 0');
-        header('Content-Transfer-Encoding: binary');
-        header('Content-Length: '.filesize($pathBerkas));
-        header('Cache-Control: private, no-transform, no-store, must-revalidate');
-
-        return readfile($pathBerkas);
+        return response()->file($pathBerkas, [
+            'Cache-Control' => 'private, no-transform, no-store, must-revalidate',
+        ]);
     }
 
-    response()->download(storage_path($pathBerkas));
+    return response()->download($pathBerkas);
 }
 
 if (! function_exists('default_favicon')) {

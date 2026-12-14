@@ -20,6 +20,7 @@ class DasKatalogDataTableSeeder extends Seeder
                 'produsen' => 'Pemerintah Desa via OpenSID',
                 'satuan' => 'Jiwa / KK',
                 'frekuensi' => 'Bulanan',
+                'klasifikasi' => 'Terbatas',
                 'url_api' => '/api/v1/penduduk',
                 'tags' => 'kependudukan,kk',
             ],
@@ -29,6 +30,7 @@ class DasKatalogDataTableSeeder extends Seeder
                 'produsen' => 'Pemerintah Desa via OpenSID',
                 'satuan' => 'Jiwa / KK',
                 'frekuensi' => 'Bulanan',
+                'klasifikasi' => 'Terbatas',
                 'tags' => 'dtks,bantuan,sosial',
             ],
             [
@@ -37,6 +39,7 @@ class DasKatalogDataTableSeeder extends Seeder
                 'produsen' => 'Pemerintah Desa via OpenSID',
                 'satuan' => 'Indikator',
                 'frekuensi' => 'Tahunan',
+                'klasifikasi' => 'Publik',
                 'tags' => 'presisi,statistik',
             ],
             [
@@ -45,6 +48,7 @@ class DasKatalogDataTableSeeder extends Seeder
                 'produsen' => 'Pemerintah Desa via OpenSID',
                 'satuan' => 'Kg / Ha',
                 'frekuensi' => 'Tahunan',
+                'klasifikasi' => 'Publik',
                 'url_api' => '/api/v1/prodeskel/ddk/produksi',
                 'tags' => 'prodeskel,produksi,mbg',
             ],
@@ -54,6 +58,7 @@ class DasKatalogDataTableSeeder extends Seeder
                 'produsen' => 'Pemerintah Desa via OpenSID',
                 'satuan' => 'Objek',
                 'frekuensi' => 'Tahunan',
+                'klasifikasi' => 'Publik',
                 'tags' => 'spasial,gis',
             ],
             [
@@ -62,6 +67,7 @@ class DasKatalogDataTableSeeder extends Seeder
                 'produsen' => 'Pemerintah Desa via OpenSID',
                 'satuan' => 'Sasaran',
                 'frekuensi' => 'Bulanan',
+                'klasifikasi' => 'Terbatas',
                 'tags' => 'suplemen,program',
             ],
             [
@@ -70,6 +76,7 @@ class DasKatalogDataTableSeeder extends Seeder
                 'produsen' => 'OpenKab (database gabungan)',
                 'satuan' => 'Desa',
                 'frekuensi' => 'Harian',
+                'klasifikasi' => 'Publik',
                 'tags' => 'monitoring,sinkronisasi',
             ],
         ];

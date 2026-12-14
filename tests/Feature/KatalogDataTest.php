@@ -23,6 +23,7 @@ class KatalogDataTest extends BaseTestCase
             'produsen' => 'Dinas Uji',
             'satuan' => 'Jiwa',
             'frekuensi' => 'Bulanan',
+            'klasifikasi' => 'Terbatas',
         ]);
 
         $user = User::first();
@@ -35,6 +36,7 @@ class KatalogDataTest extends BaseTestCase
         $response->assertSee('Katalog Metadata Dataset');
         $response->assertSee('Dataset Uji 337');
         $response->assertSee('Dinas Uji');
+        $response->assertSee('Terbatas');
     }
 
     public function test_pencarian_katalog_memfilter_dataset(): void

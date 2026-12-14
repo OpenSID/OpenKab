@@ -32,6 +32,7 @@ return new class extends Migration
                 $table->string('produsen')->nullable();
                 $table->string('satuan')->nullable();
                 $table->string('frekuensi')->nullable();
+                $table->string('klasifikasi')->nullable()->comment('Klasifikasi data sesuai UU 28/2026 (Publik/Terbatas)');
                 $table->unsignedSmallInteger('tahun_mulai')->nullable();
                 $table->string('url_api')->nullable();
                 $table->string('tags')->nullable();

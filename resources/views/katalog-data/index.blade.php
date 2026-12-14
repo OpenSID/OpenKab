@@ -26,6 +26,7 @@
                             <th>Produsen / Walidata</th>
                             <th>Satuan</th>
                             <th>Frekuensi</th>
+                            <th>Klasifikasi</th>
                             <th>Tahun Mulai</th>
                             <th>Keterangan</th>
                             <th>URL API</th>
@@ -43,13 +44,14 @@
                                 <td>{{ $item->produsen ?? '-' }}</td>
                                 <td>{{ $item->satuan ?? '-' }}</td>
                                 <td>{{ $item->frekuensi ?? '-' }}</td>
+                                <td>{{ $item->klasifikasi ?? '-' }}</td>
                                 <td>{{ $item->tahun_mulai ?? '-' }}</td>
                                 <td>{{ $item->deskripsi ?? '-' }}</td>
                                 <td>{{ $item->url_api ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted">Belum ada metadata dataset.</td>
+                                <td colspan="8" class="text-center text-muted">Belum ada metadata dataset.</td>
                             </tr>
                         @endforelse
                     </tbody>

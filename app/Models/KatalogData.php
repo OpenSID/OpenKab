@@ -18,6 +18,7 @@ class KatalogData extends OpenKabModel
         'produsen',
         'satuan',
         'frekuensi',
+        'klasifikasi',
         'tahun_mulai',
         'url_api',
         'tags',

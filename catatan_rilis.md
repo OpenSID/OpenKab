@@ -8,7 +8,7 @@ Di rilis ini, versi 2611.0.2 berisi penambahan dan perbaikan yang diminta penggu
 
 #### Perbaikan BUG
 
-
+1. [#1329](https://github.com/OpenSID/OpenKab/issues/1329) Fix: Listener tidak terdaftar (sidebar hilang) pada tenant multisite dengan folder app di-symlink.
 
 #### Perubahan Teknis
 

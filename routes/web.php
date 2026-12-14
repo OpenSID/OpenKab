@@ -71,6 +71,7 @@ use App\Http\Controllers\StatistikKetenagakerjaanController;
 use App\Http\Controllers\StatistikPanganController;
 use App\Http\Controllers\StatistikPapanController;
 use App\Http\Controllers\StatistikPendidikanController;
+use App\Http\Controllers\StatistikProdeskelController;
 use App\Http\Controllers\StatistikSandangController;
 use App\Http\Controllers\StatistikSenibudayaController;
 use App\Http\Controllers\SuplemenController;
@@ -447,6 +448,10 @@ Route::middleware(['auth', 'teams_permission', 'password.expiry', 'password.weak
         Route::prefix('ddk')->group(function () {
             Route::get('pangan', [DDKPanganController::class, 'index'])->name('ddk.pangan');
         });
+
+        Route::middleware('permission:prodeskel-statistik-read')
+            ->get('statistik', [StatistikProdeskelController::class, 'index'])
+            ->name('prodeskel.statistik');
     });
 
     Route::get('/suplemen', [SuplemenController::class, 'index'])->name('suplemen');

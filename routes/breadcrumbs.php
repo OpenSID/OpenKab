@@ -213,3 +213,6 @@ Breadcrumbs::for('downloads.edit', function (BreadcrumbTrail $trail, $id) {
 Breadcrumbs::for('prodeskel.statistik', function (BreadcrumbTrail $trail) {
     $trail->push('Statistik Prodeskel', route('prodeskel.statistik'));
 });
+Breadcrumbs::for('kualitas-data.index', function (BreadcrumbTrail $trail) {
+    $trail->push('Skor Kualitas Data', route('kualitas-data.index'));
+});

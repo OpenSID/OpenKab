@@ -47,6 +47,7 @@ use App\Http\Controllers\KecamatanController;
 use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\LaporanBulananController;
 use App\Http\Controllers\LaporanDesaAktifController;
+use App\Http\Controllers\SkorKualitasController;
 use App\Http\Controllers\LembagaController;
 use App\Http\Controllers\Master\ArtikelKabupatenController;
 use App\Http\Controllers\Master\ArtikelUploadController;
@@ -346,6 +347,9 @@ Route::middleware(['auth', 'teams_permission', 'password.expiry', 'password.weak
             Route::get('cetak', [DTKSController::class, 'cetak'])->name('satu-data.dtks.cetak');
         });
     });
+    Route::get('kualitas-data', [SkorKualitasController::class, 'index'])->middleware('permission:laporan-desa-aktif-read')->name('kualitas-data.index');
+    Route::get('kualitas-data/ekspor-csv', [SkorKualitasController::class, 'eksporCsv'])->middleware('permission:laporan-desa-aktif-read')->name('kualitas-data.ekspor');
+
     Route::prefix('laporan')->group(function () {
         Route::prefix('desa-aktif')->group(function () {
             Route::get('', [LaporanDesaAktifController::class, 'index'])->name('laporan.desa-aktif.index');

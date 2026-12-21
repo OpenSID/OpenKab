@@ -20,7 +20,13 @@ return new class extends Migration
             return;
         }
 
-        $response = app(ApiProxyService::class)->get('desa-aktif', ['page[size]' => 10000, 'page[number]' => 1]);
+        try {
+            $response = app(ApiProxyService::class)->get('desa-aktif', ['page[size]' => 10000, 'page[number]' => 1], 10);
+        } catch (Throwable $e) {
+            Log::warning('Migrasi image proxy: gagal mengambil data desa, daftar host dibiarkan kosong.', ['error' => $e->getMessage()]);
+
+            return;
+        }
 
         if ($response === null) {
             Log::warning('Migrasi image proxy: data desa tidak tersedia, daftar host dibiarkan kosong.');

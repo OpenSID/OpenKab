@@ -42,7 +42,7 @@ class ImageProxyHostsSeedMigrationTest extends BaseTestCase
     public function test_up_seeds_hosts_from_desa_data()
     {
         $this->mock(ApiProxyService::class, function ($mock) {
-            $mock->shouldReceive('get')->with('desa-aktif', \Mockery::any())->andReturn([
+            $mock->shouldReceive('get')->with('desa-aktif', \Mockery::any(), 10)->andReturn([
                 'data' => [
                     ['attributes' => ['website' => 'https://www.desa-satu.id', 'logo' => 'https://cdn.desa-satu.id/l.png']],
                 ],
@@ -89,5 +89,17 @@ class ImageProxyHostsSeedMigrationTest extends BaseTestCase
         $this->migration()->down();
 
         $this->assertSame(['manual.example.org'], $this->storedHosts());
+    }
+
+    #[Test]
+    public function test_up_does_not_fail_migration_when_api_throws()
+    {
+        $this->mock(ApiProxyService::class, function ($mock) {
+            $mock->shouldReceive('get')->andThrow(new \RuntimeException('timeout'));
+        });
+
+        $this->migration()->up();
+
+        $this->assertSame([], $this->storedHosts());
     }
 }

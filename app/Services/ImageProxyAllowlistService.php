@@ -14,7 +14,7 @@ class ImageProxyAllowlistService
     private const CACHE_TTL = 300;
 
     // Host harus punya minimal satu titik dan TLD huruf, sehingga alamat IP dan "localhost" ditolak.
-    private const HOST_PATTERN = '/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/';
+    private const HOST_PATTERN = '/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]{1,59})$/';
 
     /**
      * Daftar host yang diizinkan, dibaca dari tabel setting dan di-cache.

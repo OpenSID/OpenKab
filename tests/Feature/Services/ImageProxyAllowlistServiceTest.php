@@ -84,4 +84,13 @@ class ImageProxyAllowlistServiceTest extends BaseTestCase
         );
         $this->assertTrue($this->service->isAllowed('desa.id'));
     }
+
+    #[Test]
+    public function test_parse_hosts_accepts_punycode_tld()
+    {
+        $result = $this->service->parseHosts(['desa.contoh.xn--p1ai', '127.0.0.1']);
+
+        $this->assertSame(['desa.contoh.xn--p1ai'], $result['hosts']);
+        $this->assertSame(['127.0.0.1'], $result['invalid']);
+    }
 }

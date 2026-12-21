@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ImageProxyAllowlistService;
+use Illuminate\Http\Client\Response as HttpResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\Log;
 class ImageProxyController extends Controller
 {
     private const MAX_CACHE_BYTES = 1048576; // 1MB default, configurable
+
+    private const MAX_REDIRECTS = 3;
+
+    private const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
     public function __construct(private readonly ImageProxyAllowlistService $allowlist) {}
 
@@ -49,13 +54,18 @@ class ImageProxyController extends Controller
 
         $timeout = config('image_proxy.default_timeout', 10);
         try {
-            $response = Http::timeout($timeout)->get($url);
+            $response = $this->fetch($url, $timeout);
         } catch (\Exception $e) {
             Log::warning('ImageProxyController: External image request failed', [
                 'url' => $url,
                 'error' => $e->getMessage(),
             ]);
             abort(404, 'Image not found');
+        }
+
+        if ($response === null) {
+            Log::warning('ImageProxyController: Redirect target not in allowlist or too many redirects', ['url' => $url]);
+            abort(403, 'Redirect target not allowed');
         }
 
         if (! $response->successful()) {
@@ -88,6 +98,60 @@ class ImageProxyController extends Controller
         }
 
         return $this->imageResponse($content, $contentType, $cacheTtl);
+    }
+
+    /**
+     * Ambil gambar tanpa redirect otomatis. Setiap tujuan redirect diperiksa ulang terhadap allowlist.
+     * Mengembalikan null jika tujuan redirect tidak diizinkan atau melebihi batas hop.
+     */
+    private function fetch(string $url, int $timeout): ?HttpResponse
+    {
+        for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
+            $response = Http::timeout($timeout)->withoutRedirecting()->get($url);
+
+            if (! in_array($response->status(), self::REDIRECT_STATUSES, true)) {
+                return $response;
+            }
+
+            $next = $this->resolveRedirect($url, (string) $response->header('Location'));
+
+            if ($next === null || ! $this->allowlist->isAllowed((string) parse_url($next, PHP_URL_HOST))) {
+                return null;
+            }
+
+            $url = $next;
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve Location: URL absolut, protocol-relative, atau path absolut. Path relatif tanpa "/" ditolak.
+     */
+    private function resolveRedirect(string $base, string $location): ?string
+    {
+        if ($location === '') {
+            return null;
+        }
+
+        if (preg_match('#^https?://#i', $location) === 1) {
+            return $location;
+        }
+
+        $parts = parse_url($base);
+        $scheme = $parts['scheme'] ?? 'https';
+        $host = $parts['host'] ?? '';
+        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+
+        if (str_starts_with($location, '//')) {
+            return $scheme.':'.$location;
+        }
+
+        if (str_starts_with($location, '/')) {
+            return $scheme.'://'.$host.$port.$location;
+        }
+
+        return null;
     }
 
     private function imageResponse(string $content, string $contentType, int $ttl): Response

@@ -255,4 +255,73 @@ class ImageProxyControllerTest extends BaseTestCase
 
         Log::shouldNotHaveReceived('info');
     }
+
+    /**
+     * Redirect ke alamat internal di luar allowlist ditolak, tidak diikuti.
+     */
+    public function test_proxy_rejects_redirect_to_host_outside_allowlist()
+    {
+        $url = 'https://example.com/image.jpg';
+
+        Http::fake([
+            $url => Http::response('', 302, ['Location' => 'http://169.254.169.254/latest/meta-data/']),
+        ]);
+
+        $response = $this->get('/image-proxy?url='.urlencode($url));
+
+        $response->assertStatus(403);
+        Http::assertSentCount(1);
+    }
+
+    /**
+     * Redirect absolut ke host yang diizinkan diikuti.
+     */
+    public function test_proxy_follows_redirect_to_allowed_host()
+    {
+        $url = 'https://example.com/image.jpg';
+
+        Http::fake([
+            $url => Http::response('', 301, ['Location' => 'https://cdn.example.com/final.jpg']),
+            'https://cdn.example.com/final.jpg' => Http::response('final image', 200, ['Content-Type' => 'image/jpeg']),
+        ]);
+
+        $response = $this->get('/image-proxy?url='.urlencode($url));
+
+        $response->assertStatus(200);
+        $this->assertEquals('final image', $response->getContent());
+    }
+
+    /**
+     * Redirect relatif (path absolut) pada host yang sama diikuti.
+     */
+    public function test_proxy_follows_relative_redirect_on_same_host()
+    {
+        $url = 'https://example.com/old.jpg';
+
+        Http::fake([
+            $url => Http::response('', 302, ['Location' => '/new.jpg']),
+            'https://example.com/new.jpg' => Http::response('new image', 200, ['Content-Type' => 'image/png']),
+        ]);
+
+        $response = $this->get('/image-proxy?url='.urlencode($url));
+
+        $response->assertStatus(200);
+        $this->assertEquals('new image', $response->getContent());
+    }
+
+    /**
+     * Rantai redirect melebihi batas hop ditolak.
+     */
+    public function test_proxy_rejects_too_many_redirects()
+    {
+        $url = 'https://example.com/loop';
+
+        Http::fake([
+            $url => Http::response('', 302, ['Location' => '/loop']),
+        ]);
+
+        $response = $this->get('/image-proxy?url='.urlencode($url));
+
+        $response->assertStatus(403);
+    }
 }

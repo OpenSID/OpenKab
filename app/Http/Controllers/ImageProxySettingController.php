@@ -39,14 +39,14 @@ class ImageProxySettingController extends Controller
         $response = $this->apiProxy->get('desa-aktif', ['page[size]' => 10000, 'page[number]' => 1]);
 
         if ($response === null) {
-            session()->flash('error', 'Data desa tidak dapat diambil dari API. Coba lagi nanti.');
+            session()->now('error', 'Data desa tidak dapat diambil dari API. Coba lagi nanti.');
 
             return $this->render($current);
         }
 
         $merged = $this->allowlist->mergeHosts($current, $this->allowlist->hostsFromDesa($response['data'] ?? []));
 
-        session()->flash('info', 'Ditambahkan '.count(array_diff($merged, $current)).' host baru dari data desa. Tekan Simpan untuk menyimpan.');
+        session()->now('info', 'Ditambahkan '.count(array_diff($merged, $current)).' host baru dari data desa. Tekan Simpan untuk menyimpan.');
 
         return $this->render($merged);
     }

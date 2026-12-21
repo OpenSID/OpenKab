@@ -29,3 +29,11 @@
     Order Allow,Deny
     Allow from all
 </Files>
+
+# Aset Vite ber-hash (public/build, public/build-web): nama berkas berubah setiap isinya
+# berubah, jadi aman di-cache setahun tanpa revalidasi (#1343). Hanya untuk berkas yang ada.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#/build(-web)?/assets/# && -f %{REQUEST_FILENAME}">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>

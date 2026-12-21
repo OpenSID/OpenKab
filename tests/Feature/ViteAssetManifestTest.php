@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Setting;
+
 // Issue #1340: aset non-Vite (openkab.css, main.js, admin.js, admin.css) dibundel Vite
 // sehingga nama berkasnya ber-hash dan berubah setiap isinya berubah.
 
@@ -22,6 +24,10 @@ test('halaman login memuat admin.css dan admin.js hasil build Vite', function ()
 });
 
 test('halaman web memuat openkab.css dan main.js hasil build Vite', function () {
+    // Beranda web hanya dirender bila website aktif; set eksplisit agar tidak bergantung pada data database.
+    Setting::updateOrCreate(['key' => 'website_enable'], ['value' => 1]);
+    Setting::updateOrCreate(['key' => 'home_page'], ['value' => 'default']);
+
     $manifest = json_decode(file_get_contents(public_path('build-web/manifest.json')), true);
 
     $this->get('/')

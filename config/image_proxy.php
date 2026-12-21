@@ -1,6 +1,6 @@
 <?php
 
-return [    
+return [
 
     'max_cache_bytes' => 1024 * 1024 * 5, // 5MB
 

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\Setting;
+use App\Services\ImageProxyAllowlistService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -18,8 +20,20 @@ class ImageProxyControllerTest extends BaseTestCase
         parent::setUp();
         // Clear cache before each test
         Cache::flush();
+        // Allowlist host untuk seluruh test; test allowlist menimpa nilai ini
+        $this->setAllowedHosts(['example.com']);
         // Spy on Log facade to allow logging without strict expectations
         Log::spy();
+    }
+
+    private function setAllowedHosts(array $hosts): void
+    {
+        Setting::updateOrCreate(['key' => ImageProxyAllowlistService::SETTING_KEY], [
+            'name' => 'Daftar Host Image Proxy',
+            'value' => json_encode($hosts),
+            'type' => 'image_proxy',
+        ]);
+        Cache::flush();
     }
 
     /**
@@ -53,7 +67,7 @@ class ImageProxyControllerTest extends BaseTestCase
             $url => Http::response('not an image', 200, ['Content-Type' => 'text/html']),
         ]);
 
-        $response = $this->get('/image-proxy?url=' . urlencode($url));
+        $response = $this->get('/image-proxy?url='.urlencode($url));
 
         $response->assertStatus(400);
     }
@@ -71,7 +85,7 @@ class ImageProxyControllerTest extends BaseTestCase
             $url => Http::response($imageContent, 200, ['Content-Type' => $contentType]),
         ]);
 
-        $response = $this->get('/image-proxy?url=' . urlencode($url));
+        $response = $this->get('/image-proxy?url='.urlencode($url));
 
         $response->assertStatus(200)
             ->assertHeader('Content-Type', $contentType);
@@ -87,12 +101,12 @@ class ImageProxyControllerTest extends BaseTestCase
         $url = 'https://example.com/image.jpg';
         $imageContent = 'cached image data';
         $contentType = 'image/png';
-        $cacheKey = 'image_proxy_' . md5($url);
+        $cacheKey = 'image_proxy_'.md5($url);
 
         // Manually set cache
         Cache::put($cacheKey, ['content' => $imageContent, 'content_type' => $contentType], 3600);
 
-        $response = $this->get('/image-proxy?url=' . urlencode($url));
+        $response = $this->get('/image-proxy?url='.urlencode($url));
 
         $response->assertStatus(200)
             ->assertHeader('Content-Type', $contentType);
@@ -111,7 +125,7 @@ class ImageProxyControllerTest extends BaseTestCase
             $url => Http::response(null, 404),
         ]);
 
-        $response = $this->get('/image-proxy?url=' . urlencode($url));
+        $response = $this->get('/image-proxy?url='.urlencode($url));
 
         $response->assertStatus(404);
     }
@@ -129,8 +143,116 @@ class ImageProxyControllerTest extends BaseTestCase
             },
         ]);
 
-        $response = $this->get('/image-proxy?url=' . urlencode($url));
+        $response = $this->get('/image-proxy?url='.urlencode($url));
 
         $response->assertStatus(404);
+    }
+
+    /**
+     * Test proxy rejects host outside the allowlist without contacting it.
+     */
+    public function test_proxy_rejects_host_not_in_allowlist()
+    {
+        $url = 'https://evil.test/image.jpg';
+
+        Http::fake();
+
+        $response = $this->get('/image-proxy?url='.urlencode($url));
+
+        $response->assertStatus(403);
+        Http::assertNothingSent();
+    }
+
+    /**
+     * Test proxy rejects every host when the allowlist is empty (fail-closed).
+     */
+    public function test_proxy_rejects_all_hosts_when_allowlist_empty()
+    {
+        $this->setAllowedHosts([]);
+
+        Http::fake();
+
+        $response = $this->get('/image-proxy?url='.urlencode('https://example.com/image.jpg'));
+
+        $response->assertStatus(403);
+        Http::assertNothingSent();
+    }
+
+    /**
+     * Test proxy accepts a subdomain of an allowlisted host, case-insensitively.
+     */
+    public function test_proxy_accepts_subdomain_of_allowlisted_host()
+    {
+        $url = 'https://Desa.Example.com/logo.png';
+
+        Http::fake([
+            '*' => Http::response('png data', 200, ['Content-Type' => 'image/png']),
+        ]);
+
+        $response = $this->get('/image-proxy?url='.urlencode($url));
+
+        $response->assertStatus(200);
+    }
+
+    /**
+     * Test proxy does not accept a host that merely ends with an allowlisted name.
+     */
+    public function test_proxy_rejects_lookalike_host()
+    {
+        Http::fake();
+
+        $response = $this->get('/image-proxy?url='.urlencode('https://notexample.com/image.jpg'));
+
+        $response->assertStatus(403);
+        Http::assertNothingSent();
+    }
+
+    /**
+     * Test successful response carries public Cache-Control so browsers can store it.
+     */
+    public function test_proxy_sets_cache_control_header()
+    {
+        $url = 'https://example.com/image.jpg';
+
+        Http::fake([
+            $url => Http::response('fake image data', 200, ['Content-Type' => 'image/jpeg']),
+        ]);
+
+        $response = $this->get('/image-proxy?url='.urlencode($url));
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('public', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=3600', $response->headers->get('Cache-Control'));
+    }
+
+    /**
+     * Test cached response also carries Cache-Control.
+     */
+    public function test_proxy_cached_response_sets_cache_control_header()
+    {
+        $url = 'https://example.com/image.jpg';
+
+        Cache::put('image_proxy_'.md5($url), ['content' => 'cached', 'content_type' => 'image/png'], 3600);
+
+        $response = $this->get('/image-proxy?url='.urlencode($url));
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('public', $response->headers->get('Cache-Control'));
+    }
+
+    /**
+     * Test successful requests are not logged at info level.
+     */
+    public function test_proxy_does_not_log_each_request_at_info_level()
+    {
+        $url = 'https://example.com/image.jpg';
+
+        Http::fake([
+            $url => Http::response('fake image data', 200, ['Content-Type' => 'image/jpeg']),
+        ]);
+
+        $this->get('/image-proxy?url='.urlencode($url));
+
+        Log::shouldNotHaveReceived('info');
     }
 }

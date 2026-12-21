@@ -12,6 +12,7 @@ Di rilis ini, versi 2611.0.2 berisi penambahan dan perbaikan yang diminta penggu
 
 1. [#1329](https://github.com/OpenSID/OpenKab/issues/1329) Fix: Listener tidak terdaftar (sidebar hilang) pada tenant multisite dengan folder app di-symlink.
 2. [#1331](https://github.com/OpenSID/OpenKab/issues/1331) Error "headers already sent" pada logo identitas karena helper ambilBerkas() memanggil readfile().
+3. [#1342](https://github.com/OpenSID/OpenKab/issues/1342) Hapus cache proxy API (`/api-proxy/clear-cache`) kini wajib DELETE + izin pengaturan aplikasi dan hanya menghapus cache proxy, tidak lagi seluruh cache aplikasi.
 
 #### Perubahan Teknis
 

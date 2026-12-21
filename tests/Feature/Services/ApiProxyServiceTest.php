@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Services;
 
+use App\Services\ApiProxyService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
@@ -30,7 +31,7 @@ class ApiProxyServiceTest extends TestCase
             'https://api.example.com/api/v1/test/endpoint*' => Http::response(['data' => 'test'], 200),
         ]);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->get('test/endpoint', []);
 
         $this->assertEquals(['data' => 'test'], $result);
@@ -44,7 +45,7 @@ class ApiProxyServiceTest extends TestCase
         $cacheKey = 'api_proxy_'.md5('test/endpoint'.json_encode([]));
         Cache::put($cacheKey, ['cached' => 'data'], 3600);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->get('test/endpoint', ['cache' => true]);
 
         $this->assertEquals(['cached' => 'data'], $result);
@@ -59,7 +60,7 @@ class ApiProxyServiceTest extends TestCase
             'https://api.example.com/api/v1/test/endpoint*' => Http::response(['data' => 'fresh'], 200),
         ]);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->get('test/endpoint', ['cache' => true]);
 
         $this->assertEquals(['data' => 'fresh'], $result);
@@ -77,7 +78,7 @@ class ApiProxyServiceTest extends TestCase
             'https://api.example.com/api/v1/test/endpoint*' => Http::response(null, 500),
         ]);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->get('test/endpoint', []);
 
         $this->assertNull($result);
@@ -92,7 +93,7 @@ class ApiProxyServiceTest extends TestCase
             'https://api.example.com/api/v1/test/endpoint*' => Http::response(['result' => 'posted'], 200),
         ]);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->post('test/endpoint', ['key' => 'value']);
 
         $this->assertEquals(['result' => 'posted'], $result);
@@ -106,7 +107,7 @@ class ApiProxyServiceTest extends TestCase
         $cacheKey = 'api_proxy_'.md5('test/endpoint'.json_encode(['key' => 'value']));
         Cache::put($cacheKey, ['cached' => 'data'], 3600);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->post('test/endpoint', ['key' => 'value', 'cache' => true]);
 
         $this->assertEquals(['cached' => 'data'], $result);
@@ -121,7 +122,7 @@ class ApiProxyServiceTest extends TestCase
             'https://api.example.com/api/v1/test/endpoint*' => Http::response(['data' => 'fresh'], 200),
         ]);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->post('test/endpoint', ['key' => 'value', 'cache' => true]);
 
         $this->assertEquals(['data' => 'fresh'], $result);
@@ -139,7 +140,7 @@ class ApiProxyServiceTest extends TestCase
             'https://api.example.com/api/v1/test/endpoint*' => Http::response(null, 500),
         ]);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->post('test/endpoint', ['key' => 'value']);
 
         $this->assertNull($result);
@@ -153,25 +154,96 @@ class ApiProxyServiceTest extends TestCase
         $cacheKey = 'api_proxy_'.md5('test/endpoint'.json_encode([]));
         Cache::put($cacheKey, 'test-data', 3600);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $service->clearCache('test/endpoint', []);
 
         $this->assertNull(Cache::get($cacheKey));
     }
 
     /**
-     * Test clearAllCache method removes all cache entries.
+     * Respons yang di-cache (GET maupun POST) tercatat di registri kunci proxy.
      */
-    public function test_clear_all_cache_removes_all_entries()
+    public function test_cached_responses_are_registered()
     {
+        Http::fake([
+            'https://api.example.com/api/v1/*' => Http::response(['data' => 'fresh'], 200),
+        ]);
+
+        $service = new ApiProxyService;
+        $service->get('test/endpoint', ['cache' => true, 'param' => 'a']);
+        $service->post('lain/endpoint', ['key' => 'value', 'cache' => true]);
+        $service->get('tanpa/cache', []);
+
+        $registri = Cache::get('api_proxy_registry');
+
+        $this->assertSame([
+            'api_proxy_'.md5('test/endpoint'.json_encode(['param' => 'a'])) => 'test/endpoint',
+            'api_proxy_'.md5('lain/endpoint'.json_encode(['key' => 'value'])) => 'lain/endpoint',
+        ], $registri);
+    }
+
+    /**
+     * clearAllCache hanya menghapus cache proxy, bukan seluruh cache aplikasi (#1342).
+     */
+    public function test_clear_all_cache_only_removes_proxy_entries()
+    {
+        Http::fake([
+            'https://api.example.com/api/v1/*' => Http::response(['data' => 'fresh'], 200),
+        ]);
+
+        $service = new ApiProxyService;
+        $service->get('test/endpoint', ['cache' => true]);
+        $service->get('test/endpoint', ['cache' => true, 'param' => 'value1']);
+        $service->post('lain/endpoint', ['key' => 'value', 'cache' => true]);
+
         Cache::put('key1', 'data1', 3600);
         Cache::put('key2', 'data2', 3600);
 
-        $service = new \App\Services\ApiProxyService;
         $service->clearAllCache();
 
-        $this->assertNull(Cache::get('key1'));
-        $this->assertNull(Cache::get('key2'));
+        $this->assertNull(Cache::get('api_proxy_'.md5('test/endpoint'.json_encode([]))));
+        $this->assertNull(Cache::get('api_proxy_'.md5('test/endpoint'.json_encode(['param' => 'value1']))));
+        $this->assertNull(Cache::get('api_proxy_'.md5('lain/endpoint'.json_encode(['key' => 'value']))));
+        $this->assertNull(Cache::get('api_proxy_registry'));
+
+        $this->assertSame('data1', Cache::get('key1'));
+        $this->assertSame('data2', Cache::get('key2'));
+    }
+
+    /**
+     * clearCache satu kunci juga mengeluarkannya dari registri.
+     */
+    public function test_clear_cache_removes_key_from_registry()
+    {
+        Http::fake([
+            'https://api.example.com/api/v1/*' => Http::response(['data' => 'fresh'], 200),
+        ]);
+
+        $service = new ApiProxyService;
+        $service->get('test/endpoint', ['cache' => true]);
+        $service->get('lain/endpoint', ['cache' => true]);
+
+        $service->clearCache('test/endpoint', []);
+
+        $this->assertSame([
+            'api_proxy_'.md5('lain/endpoint'.json_encode([])) => 'lain/endpoint',
+        ], Cache::get('api_proxy_registry'));
+        $this->assertSame(['data' => 'fresh'], Cache::get('api_proxy_'.md5('lain/endpoint'.json_encode([]))));
+    }
+
+    /**
+     * Registri yang rusak (bukan array) tidak menimbulkan error dan tidak memicu flush.
+     */
+    public function test_clear_all_cache_handles_corrupt_registry()
+    {
+        Cache::put('api_proxy_registry', 'rusak', 3600);
+        Cache::put('key1', 'data1', 3600);
+
+        $service = new ApiProxyService;
+        $service->clearAllCache();
+
+        $this->assertNull(Cache::get('api_proxy_registry'));
+        $this->assertSame('data1', Cache::get('key1'));
     }
 
     /**
@@ -183,7 +255,7 @@ class ApiProxyServiceTest extends TestCase
             'https://api.example.com/api/v1/test/endpoint*' => Http::response(['data' => 'fresh'], 200),
         ]);
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
 
         // First call with cache - should hit API
         $result1 = $service->get('test/endpoint', ['cache' => true, 'param' => 'value1']);
@@ -207,7 +279,7 @@ class ApiProxyServiceTest extends TestCase
      */
     public function test_get_timeout_returns_correct_value()
     {
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $timeout = $service->getTimeout();
 
         $this->assertEquals(30, $timeout);
@@ -231,7 +303,7 @@ class ApiProxyServiceTest extends TestCase
                        $context['endpoint'] === 'test/endpoint';
             });
 
-        $service = new \App\Services\ApiProxyService;
+        $service = new ApiProxyService;
         $result = $service->get('test/endpoint', []);
 
         $this->assertNull($result);

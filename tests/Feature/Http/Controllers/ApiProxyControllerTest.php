@@ -2,12 +2,18 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Http\Controllers\ApiProxyController;
+use App\Models\Team;
 use App\Models\User;
+use App\Services\ApiProxyService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\BaseTestCase;
 
 class ApiProxyControllerTest extends BaseTestCase
@@ -92,7 +98,7 @@ class ApiProxyControllerTest extends BaseTestCase
 
         $response->assertStatus(500)
             ->assertJson(['error' => 'Gagal mengambil data dari API']);
-    }    
+    }
 
     /**
      * Test post method with valid endpoint.
@@ -125,33 +131,113 @@ class ApiProxyControllerTest extends BaseTestCase
     }
 
     /**
-     * Test clearCache method with specific endpoint.
+     * Buat pengguna dalam sebuah team dengan role uji yang hanya memiliki
+     * izin yang diberikan (kosong = tanpa izin apa pun).
      */
-    public function test_clear_cache_with_specific_endpoint()
+    private function penggunaDenganIzin(array $izin = []): User
     {
-        $cacheKey = 'api_proxy_'.md5('test/endpoint');
-        Cache::put($cacheKey, 'test-data', 3600);
+        $team = Team::query()->where('name', 'administrator')->first() ?? Team::first();
+        setPermissionsTeamId($team->id);
 
-        $response = $this->getJson('/api-proxy/clear-cache?endpoint=test-endpoint');
+        $role = Role::firstOrCreate([
+            'name' => 'group-uji-'.uniqid(),
+            'team_id' => $team->id,
+            'guard_name' => 'web',
+        ]);
 
-        $response->assertStatus(200)
-            ->assertJson(['message' => 'Cache cleared']);
+        foreach ($izin as $nama) {
+            $role->givePermissionTo(Permission::findOrCreate($nama, 'web'));
+        }
+
+        $user = User::factory()->create(['email' => 'proxy-'.uniqid().'@example.test']);
+        $user->team()->attach($team->id);
+        $user->assignRole($role);
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        return $user;
+    }
+
+    private function kunciProxy(string $endpoint, array $params = []): string
+    {
+        return 'api_proxy_'.md5($endpoint.json_encode($params));
     }
 
     /**
-     * Test clearCache method without endpoint clears all cache.
+     * GET tidak lagi diterima untuk aksi destruktif ini (#1342).
      */
-    public function test_clear_cache_without_endpoint_clears_all()
+    public function test_clear_cache_via_get_returns_405()
     {
+        $this->actingAs($this->penggunaDenganIzin(['pengaturan-settings-edit']));
+
+        $this->getJson('/api-proxy/clear-cache')->assertStatus(405);
+    }
+
+    /**
+     * Pengguna tanpa izin pengaturan-settings-edit ditolak dan cache tidak tersentuh (#1342).
+     */
+    public function test_clear_cache_without_permission_returns_403()
+    {
+        Cache::put($this->kunciProxy('test/endpoint'), 'data-proxy', 3600);
         Cache::put('some_key', 'data', 3600);
 
-        $response = $this->getJson('/api-proxy/clear-cache');
+        $this->actingAs($this->penggunaDenganIzin());
+
+        $this->deleteJson('/api-proxy/clear-cache')->assertStatus(403);
+        $this->deleteJson('/api-proxy/clear-cache?endpoint=test-endpoint')->assertStatus(403);
+
+        $this->assertSame('data-proxy', Cache::get($this->kunciProxy('test/endpoint')));
+        $this->assertSame('data', Cache::get('some_key'));
+    }
+
+    /**
+     * Hapus satu endpoint hanya menghapus kunci endpoint itu.
+     */
+    public function test_clear_cache_with_specific_endpoint()
+    {
+        Cache::put($this->kunciProxy('test/endpoint'), 'test-data', 3600);
+        Cache::put($this->kunciProxy('laporan/desa-aktif'), 'endpoint-lain', 3600);
+        Cache::put('some_key', 'data', 3600);
+
+        $this->actingAs($this->penggunaDenganIzin(['pengaturan-settings-edit']));
+
+        $response = $this->deleteJson('/api-proxy/clear-cache?endpoint=test-endpoint');
 
         $response->assertStatus(200)
             ->assertJson(['message' => 'Cache cleared']);
 
-        // Note: Cache::flush() is called, so all cache is cleared
-        // In test environment, we can't easily verify flush, but response is checked
+        $this->assertNull(Cache::get($this->kunciProxy('test/endpoint')));
+        $this->assertSame('endpoint-lain', Cache::get($this->kunciProxy('laporan/desa-aktif')));
+        $this->assertSame('data', Cache::get('some_key'));
+    }
+
+    /**
+     * Tanpa endpoint, hanya cache proxy yang dihapus, bukan Cache::flush().
+     */
+    public function test_clear_cache_without_endpoint_only_clears_proxy_cache()
+    {
+        Http::fake([
+            'https://api.example.com/api/v1/*' => Http::response(['data' => 'fresh'], 200),
+        ]);
+
+        $service = app(ApiProxyService::class);
+        $service->get('test/endpoint', ['cache' => true]);
+        $service->get('laporan/desa-aktif', ['cache' => true, 'kode_desa' => '1234']);
+
+        Cache::put('some_key', 'data', 3600);
+        Cache::put('artikel_cache_registry', ['artikel_list_x' => true], 3600);
+
+        $this->actingAs($this->penggunaDenganIzin(['pengaturan-settings-edit']));
+
+        $response = $this->deleteJson('/api-proxy/clear-cache');
+
+        $response->assertStatus(200)
+            ->assertJson(['message' => 'Cache cleared']);
+
+        $this->assertNull(Cache::get($this->kunciProxy('test/endpoint')));
+        $this->assertNull(Cache::get($this->kunciProxy('laporan/desa-aktif', ['kode_desa' => '1234'])));
+        $this->assertSame('data', Cache::get('some_key'));
+        $this->assertSame(['artikel_list_x' => true], Cache::get('artikel_cache_registry'));
     }
 
     /**
@@ -159,8 +245,8 @@ class ApiProxyControllerTest extends BaseTestCase
      */
     public function test_resolve_endpoint_with_config_endpoint()
     {
-        $apiProxyService = $this->createMock(\App\Services\ApiProxyService::class);
-        $controller = new \App\Http\Controllers\ApiProxyController($apiProxyService);
+        $apiProxyService = $this->createMock(ApiProxyService::class);
+        $controller = new ApiProxyController($apiProxyService);
 
         $method = new \ReflectionMethod($controller, 'resolveEndpoint');
         $method->setAccessible(true);
@@ -174,8 +260,8 @@ class ApiProxyControllerTest extends BaseTestCase
      */
     public function test_resolve_endpoint_with_direct_endpoint()
     {
-        $apiProxyService = $this->createMock(\App\Services\ApiProxyService::class);
-        $controller = new \App\Http\Controllers\ApiProxyController($apiProxyService);
+        $apiProxyService = $this->createMock(ApiProxyService::class);
+        $controller = new ApiProxyController($apiProxyService);
 
         $method = new \ReflectionMethod($controller, 'resolveEndpoint');
         $method->setAccessible(true);

@@ -7,6 +7,7 @@ Di rilis ini, versi 2611.0.2 berisi penambahan dan perbaikan yang diminta penggu
 3. [#1326](https://github.com/OpenSID/OpenKab/issues/1326) Halaman "Status Desa": nonaktifkan/aktifkan pengisian Data Spasial per desa. 
 4. [#882](https://github.com/OpenSID/OpenKab/issues/882) Penambahan Statistik Prodeskel.
 5. [#1006](https://github.com/OpenSID/OpenKab/issues/1006) Hapus fungsi kondisi menu data presisi yang memeriksa ketersediaan modul di OpenSID.
+6. [#1344](https://github.com/OpenSID/OpenKab/issues/1344) Identitas versi build (commit, waktu build) dan diagnosis cache di Pengaturan > Aplikasi, serta perintah `openkab:build-info`, `openkab:diagnosa-cache`, dan `openkab:cek-aset` untuk pemeriksaan pasca-deploy.
 
 #### Perbaikan BUG
 

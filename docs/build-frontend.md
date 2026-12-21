@@ -40,7 +40,17 @@ Penyebabnya:
 - Paket `summernote` menjalankan skrip install `husky install`. Skrip itu hanya ada di repo pengembangan summernote untuk memasang git hook, dan tidak berguna untuk pemakai paket.
 - `husky` tidak ikut terpasang sebagai dependensi di proyek ini, sehingga perintah tidak ditemukan dan instalasi berhenti.
 
-Opsi `--ignore-scripts` melewati semua skrip install, termasuk skrip install paket lain. Dalam kondisi repo saat ini, build default dan build web berhasil dengan opsi ini. Bila di kemudian hari ada paket lain yang membutuhkan skrip install, jalankan ulangnya dengan:
+Opsi `--ignore-scripts` melewati semua skrip install. Dalam kondisi repo saat ini, build default dan build web berhasil dengan opsi ini. Daftar skrip yang terlewati dan efeknya:
+
+| Paket | Skrip | Efek bila dilewati |
+|-------|-------|--------------------|
+| `summernote` (dari `admin-lte`) | `husky install` | Tidak ada. Proyek ini tidak memakai git hook (tidak ada `.husky`, `core.hooksPath` kosong, `husky` dan `lint-staged` tidak ada di `package.json`). Melewatinya juga mencegah husky menulis `core.hooksPath` ke repo git induk. |
+| `admin-lte` | `npm run plugins` | Tidak ada untuk aplikasi. Skrip hanya menyalin berkas ke `node_modules/admin-lte/plugins`, dan tidak ada kode yang merujuk folder itu. |
+| `msw` | `init` (lewat `postinstall`) | Tidak ada. Berkas `public/mockServiceWorker.js` yang ter-track sudah identik dengan `node_modules/msw/lib/mockServiceWorker.js` (msw 2.14.6). Bila versi msw dinaikkan, salin ulang dengan `npx msw init public --save`. |
+| `@fortawesome/fontawesome-free` | `attribution.js` | Tidak ada untuk build. Skrip hanya mencetak atribusi. |
+| `@parcel/watcher` | `build-from-source` | Build tidak memakainya. **Belum diuji** untuk `npm run dev`. |
+
+Bila di kemudian hari ada paket yang ternyata membutuhkan skrip install, jalankan ulangnya dengan:
 
 ```bash
 npm rebuild <nama-paket>

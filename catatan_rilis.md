@@ -15,4 +15,6 @@ Di rilis ini, versi 2611.0.2 berisi penambahan dan perbaikan yang diminta penggu
 
 #### Perubahan Teknis
 
+1. [#1343](https://github.com/OpenSID/OpenKab/issues/1343) CI memeriksa `public/build` dan `public/build-web` sesuai `package-lock.json` dan sumber, serta aset Vite ber-hash dikirim dengan `Cache-Control: public, max-age=31536000, immutable` (Apache).
+
 

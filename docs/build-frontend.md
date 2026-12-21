@@ -59,4 +59,36 @@ npm rebuild <nama-paket>
 ## Catatan versi
 
 - `admin-lte` dipin ke `3.2.0`. Markup admin masih memakai class AdminLTE 3 (`main-sidebar`, `nav-sidebar`, dst.). Jangan menaikkan ke `^4` tanpa migrasi markup, karena tampilan admin akan rusak.
-- Membangun ulang `public/build` menghasilkan berkas dengan nama hash baru. Commit hasil build hanya bila memang ingin memperbarui aset yang dipakai produksi.
+- Membangun ulang `public/build` menghasilkan berkas dengan nama hash baru bila isinya berubah. Setiap perubahan `package.json`, `package-lock.json`, atau sumber di `resources/` harus disertai hasil build yang baru di commit yang sama (lihat bagian berikut).
+
+## Pemeriksaan di CI
+
+Workflow `.github/workflows/build-aset.yml` ("Cek Build Aset") berjalan pada pull request yang mengubah lockfile, sumber aset (`resources/js`, `resources/sass`, `resources/css`, `resources/vendor`), konfigurasi Vite, `replace.js`, atau `public/build*`. Langkahnya:
+
+1. `npm ci --ignore-scripts` (versi paket persis dari `package-lock.json`)
+2. `npm run build` dan `npm run build-web`
+3. Gagal bila `public/build` atau `public/build-web` berbeda dari yang di-commit, termasuk berkas baru atau terhapus
+
+Bila pemeriksaan gagal, bangun ulang dari dependensi yang bersih lalu commit hasilnya:
+
+```bash
+npm ci --ignore-scripts
+npm run build
+npm run build-web
+git add public/build public/build-web
+```
+
+Pakai `npm ci`, bukan `npm install`. `npm install` dapat memakai `node_modules` lama atau memperbarui lockfile, sehingga hasil build berbeda dari CI. Perbedaan line ending (CRLF di Windows) tidak mengubah hasil build.
+
+## Cache aset ber-hash
+
+Berkas di `public/build/assets` dan `public/build-web/assets` diberi hash isi pada namanya, sehingga aman di-cache tanpa revalidasi. `public/.htaccess` mengirim `Cache-Control: public, max-age=31536000, immutable` untuk berkas tersebut bila server memakai Apache dengan `mod_headers`.
+
+Bila aset dilayani lewat gateway atau web server lain (misal nginx dengan `expires 30d`), header ditentukan oleh konfigurasi server itu dan perlu disesuaikan oleh pengelola deploy, misalnya:
+
+```nginx
+location ~* ^/build(-web)?/assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+}
+```

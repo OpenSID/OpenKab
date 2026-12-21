@@ -26,10 +26,22 @@ class BuildInfoService
 
     public const SUMBER_ARSIP = 'arsip-rilis';
 
+    /**
+     * Label sumber identitas untuk pengguna (bahasa awam, tanpa istilah teknis).
+     */
     public const LABEL_SUMBER = [
-        self::SUMBER_BUILD => 'Berkas identitas build (php artisan openkab:build-info)',
-        self::SUMBER_GIT => 'Repositori git',
-        self::SUMBER_ARSIP => 'Arsip rilis (version.json)',
+        self::SUMBER_BUILD => 'Dicatat saat pembaruan aplikasi',
+        self::SUMBER_GIT => 'Kode aplikasi yang terpasang',
+        self::SUMBER_ARSIP => 'Paket rilis aplikasi',
+    ];
+
+    /**
+     * Keterangan teknis sumber identitas untuk operator (CLI).
+     */
+    public const KETERANGAN_TEKNIS_SUMBER = [
+        self::SUMBER_BUILD => self::BUILD_FILE.' (php artisan openkab:build-info)',
+        self::SUMBER_GIT => 'folder .git',
+        self::SUMBER_ARSIP => self::ARCHIVE_FILE.' (git archive)',
     ];
 
     /**

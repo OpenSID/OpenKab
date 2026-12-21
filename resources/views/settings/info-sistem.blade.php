@@ -75,7 +75,7 @@
             @if ($buildInfo['source'] !== \App\Services\BuildInfoService::SUMBER_BUILD)
                 <div class="card-footer text-muted small">
                     <i class="fas fa-info-circle"></i>
-                    Waktu build tercatat setelah menjalankan <code>php artisan openkab:build-info</code> di server (sebaiknya setiap deploy).
+                    Waktu build akan tampil setelah pengelola server mencatatnya saat memperbarui aplikasi.
                 </div>
             @endif
         </div>
@@ -146,8 +146,7 @@
             </div>
             <div class="card-footer text-muted small">
                 <i class="fas fa-info-circle"></i>
-                Bila config cache aktif, perubahan <code>.env</code> baru berlaku setelah <code>php artisan config:cache</code> dijalankan ulang.
-                Bila <code>validate_timestamps</code> tidak aktif, kode PHP baru terbaca setelah PHP-FPM dimuat ulang.
+                Bila tampilan atau data belum berubah setelah aplikasi diperbarui, sampaikan informasi di halaman ini kepada pengelola server.
             </div>
         </div>
     </div>

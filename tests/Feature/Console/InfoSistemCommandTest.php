@@ -86,6 +86,7 @@ class InfoSistemCommandTest extends TestCase
 
         $this->artisan('openkab:diagnosa-cache', ['--berkas' => true])
             ->expectsOutputToContain('abc1234')
+            ->expectsOutputToContain('php artisan openkab:build-info')
             ->expectsOutputToContain('array / array')
             ->expectsOutputToContain('TTL 3600 detik')
             ->expectsOutputToContain('bukan driver file')

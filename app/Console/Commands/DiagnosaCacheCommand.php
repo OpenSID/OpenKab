@@ -39,7 +39,7 @@ class DiagnosaCacheCommand extends Command
             ['Versi', $build['version']],
             ['Commit', $build['commit'] ?? 'tidak diketahui'],
             ['Waktu build', $this->tanggal($build['built_at'])],
-            ['Sumber', BuildInfoService::LABEL_SUMBER[$build['source']] ?? 'tidak diketahui'],
+            ['Sumber', BuildInfoService::KETERANGAN_TEKNIS_SUMBER[$build['source']] ?? 'tidak diketahui'],
             ['Aset admin (build)', $this->aset($build['assets']['admin'])],
             ['Aset web (build-web)', $this->aset($build['assets']['web'])],
         ]);

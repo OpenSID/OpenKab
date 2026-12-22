@@ -7,6 +7,8 @@ use App\Http\Requests\CreateSettingRequest;
 use App\Http\Requests\UpdateSettingRequest;
 use App\Http\Transformers\SettingTransformer;
 use App\Models\Setting;
+use App\Services\BuildInfoService;
+use App\Services\CacheDiagnosisService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -25,7 +27,7 @@ class SettingController extends AppBaseController
     /**
      * Display a listing of the Setting.
      */
-    public function index(Request $request)
+    public function index(Request $request, BuildInfoService $buildInfo, CacheDiagnosisService $diagnosis)
     {
         if ($request->ajax()) {
             return $this->fractal($this->settingRepository->listSetting(), new SettingTransformer, 'settings')->respond();
@@ -33,7 +35,9 @@ class SettingController extends AppBaseController
 
         $listPermission = $this->generateListPermission();
 
-        return view('settings.index')->with($listPermission);
+        return view('settings.index')->with($listPermission)
+            ->with('buildInfo', $buildInfo->get())
+            ->with('diagnosaCache', $diagnosis->get());
     }
 
     /**

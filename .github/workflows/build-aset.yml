@@ -1,0 +1,58 @@
+name: Cek Build Aset
+
+# Memastikan public/build dan public/build-web yang di-commit sama dengan hasil
+# build dari package-lock.json dan sumber di resources/ (#1343).
+
+on:
+  pull_request:
+    branches: [master, rilis-dev, bug-fix, dev]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'vite.config-web.js'
+      - 'replace.js'
+      - 'resources/js/**'
+      - 'resources/sass/**'
+      - 'resources/css/**'
+      - 'resources/vendor/**'
+      - 'public/build/**'
+      - 'public/build-web/**'
+      - '.github/workflows/build-aset.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-aset:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # --ignore-scripts: skrip install summernote (husky install) gagal dan tidak dibutuhkan build.
+      # Lihat docs/build-frontend.md.
+      - name: Pasang dependensi sesuai package-lock.json
+        run: npm ci --ignore-scripts
+
+      - name: Build bundle default (public/build)
+        run: npm run build
+
+      - name: Build bundle web (public/build-web)
+        run: npm run build-web
+
+      - name: Bandingkan dengan build yang di-commit
+        # git add membuat berkas baru dan yang terhapus ikut terbandingkan; diff --cached membandingkan isi.
+        run: |
+          git add --all -- public/build public/build-web
+          if ! git diff --cached --quiet -- public/build public/build-web; then
+            git --no-pager diff --cached --name-status -- public/build public/build-web
+            echo "::error::public/build atau public/build-web tidak sesuai dengan package-lock.json dan sumber. Jalankan 'npm ci --ignore-scripts && npm run build && npm run build-web', lalu commit hasilnya."
+            exit 1
+          fi
+          echo "Build yang di-commit sesuai dengan sumber dan package-lock.json."

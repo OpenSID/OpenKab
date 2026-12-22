@@ -9,3 +9,6 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Diisi otomatis oleh git archive (zip rilis GitHub): commit dan waktu commit (#1344)
+/version.json export-subst

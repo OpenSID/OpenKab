@@ -43,6 +43,26 @@ if (! function_exists('openkab_versi')) {
     }
 }
 
+if (! function_exists('vite_manifest_path')) {
+    /**
+     * Path (relatif ke public) berkas hasil build Vite yang ber-hash, dibaca dari manifest.
+     * Dipakai untuk aset yang dimuat sebagai tag biasa, misalnya di konfigurasi AdminLTE (issue #1340).
+     * Mengembalikan string kosong bila manifest atau entri belum ada.
+     */
+    function vite_manifest_path(string $entry, string $buildDir = 'build'): string
+    {
+        $manifest = public_path($buildDir.'/manifest.json');
+
+        if (! is_file($manifest)) {
+            return '';
+        }
+
+        $file = json_decode((string) file_get_contents($manifest), true)[$entry]['file'] ?? null;
+
+        return $file ? $buildDir.'/'.$file : '';
+    }
+}
+
 if (! function_exists('persen')) {
     /**
      * Menampilkan nilai persentase.

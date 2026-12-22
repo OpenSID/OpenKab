@@ -580,12 +580,12 @@ return [
                 [
                     'type' => 'css',
                     'asset' => true,
-                    'location' => '/assets/costume/css/admin.css',
+                    'location' => vite_manifest_path('resources/css/costume/admin.css', 'build-web'),
                 ],
                 [
                     'type' => 'js',
                     'asset' => true,
-                    'location' => '/assets/costume/js/admin.js',
+                    'location' => vite_manifest_path('resources/js/costume/admin.js', 'build-web'),
                 ],
             ],
         ],

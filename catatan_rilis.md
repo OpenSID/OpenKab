@@ -19,3 +19,4 @@ Di rilis ini, versi 2611.0.2 berisi penambahan dan perbaikan yang diminta penggu
 2. [#967](https://github.com/OpenSID/OpenKab/issues/967) [SECURITY] Proteksi .env & Konfigurasi Variabel Lingkungan (Sensitive Infromation Exposure).
 3. [#959](https://github.com/OpenSID/OpenKab/issues/959) [SECURITY] Perbaikan & Hardening Validasi File Upload untuk Cegah Webshell/RCE.
 4. [#1340](https://github.com/OpenSID/OpenKab/issues/1340) fix(asset): fingerprint aset non-Vite agar tidak tertahan cache 30 hari.
+5. [#1341](https://github.com/OpenSID/OpenKab/issues/1341) Fix: batasi host dan atur Cache-Control pada /image-proxy.

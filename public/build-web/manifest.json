@@ -72,7 +72,7 @@
     "isEntry": true
   },
   "resources/js/web.js": {
-    "file": "assets/web-CbzFJxEJ.js",
+    "file": "assets/web-CyODKOuM.js",
     "name": "web",
     "src": "resources/js/web.js",
     "isEntry": true,
@@ -90,7 +90,7 @@
     ]
   },
   "resources/sass/web.scss": {
-    "file": "assets/web-XqIUF2dx.css",
+    "file": "assets/web-84YnoZYq.css",
     "name": "web",
     "names": [
       "web.css"

@@ -23,3 +23,4 @@ Di rilis ini, versi 2611.0.2 berisi penambahan dan perbaikan yang diminta penggu
 3. [#959](https://github.com/OpenSID/OpenKab/issues/959) [SECURITY] Perbaikan & Hardening Validasi File Upload untuk Cegah Webshell/RCE.
 4. [#1340](https://github.com/OpenSID/OpenKab/issues/1340) fix(asset): fingerprint aset non-Vite agar tidak tertahan cache 30 hari.
 5. [#1341](https://github.com/OpenSID/OpenKab/issues/1341) Fix: batasi host dan atur Cache-Control pada /image-proxy.
+6. [#1343](https://github.com/OpenSID/OpenKab/issues/1343) CI memeriksa `public/build` dan `public/build-web` sesuai `package-lock.json` dan sumber, serta aset Vite ber-hash dikirim dengan `Cache-Control: public, max-age=31536000, immutable` (Apache).

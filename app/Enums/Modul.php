@@ -355,6 +355,19 @@ final class Modul extends Enum
             ],
         ],
         [
+            'text' => 'Satu Data',
+            'icon' => 'fa fa-database',
+            'permission' => 'satu-data',
+            'submenu' => [
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Katalog Metadata',
+                    'url' => 'katalog-data',
+                    'permission' => 'katalog-data',
+                ],
+            ],
+        ],
+        [
             'text' => 'SOTK',
             'icon' => 'fa fa-tags',
             'permission' => 'organisasi',

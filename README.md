@@ -16,3 +16,7 @@ OpenKab mendukung Single Sign-On (SSO) sehingga administrator dapat masuk ke pan
 - Deployment/operasional OpenKab: [`docs/sso-opensid.md`](docs/sso-opensid.md)
 - Kontrak API sisi OpenKab: `specs/001-opensid-sso-access/contracts/openkab-sso-api.md`
 - Kontrak integrasi sisi OpenSID (repo terpisah): `specs/001-opensid-sso-access/contracts/opensid-sso-contract.md`
+
+### 🛠️ Build Frontend
+
+Cara memasang dependensi dan membangun aset (termasuk alasan `npm install --ignore-scripts`): [docs/build-frontend.md](docs/build-frontend.md)

@@ -534,6 +534,12 @@ final class Modul extends Enum
                     'permission' => 'pengaturan-settings',
                 ],
                 [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Image Proxy',
+                    'url' => 'pengaturan/image-proxy',
+                    'permission' => 'pengaturan-settings',
+                ],
+                [
                     'text' => 'Aktivasi OTP dan 2FA',
                     'icon' => 'far fa-fw fa-circle',
                     'url' => 'pengaturan/otp',

@@ -43,6 +43,7 @@ use App\Http\Controllers\ForcePasswordResetController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\IdentitasController;
 use App\Http\Controllers\ImageProxyController;
+use App\Http\Controllers\ImageProxySettingController;
 use App\Http\Controllers\KecamatanController;
 use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\LaporanBulananController;
@@ -153,6 +154,11 @@ Route::middleware(['auth', 'teams_permission', 'password.expiry', 'password.weak
         });
         Route::resource('activities', RiwayatPenggunaController::class)->only(['index', 'show'])->middleware('easyauthorize:pengaturan-activities');
         Route::resource('settings', SettingController::class)->except(['show', 'create', 'delete'])->middleware('easyauthorize:pengaturan-settings');
+        Route::prefix('image-proxy')->name('image-proxy.')->group(function () {
+            Route::get('/', [ImageProxySettingController::class, 'index'])->name('index')->middleware('can:pengaturan-settings-read');
+            Route::put('/', [ImageProxySettingController::class, 'update'])->name('update')->middleware('can:pengaturan-settings-edit');
+            Route::put('/generate', [ImageProxySettingController::class, 'generate'])->name('generate')->middleware('can:pengaturan-settings-edit');
+        });
 
         // OTP & 2FA Routes - combined into one page
         Route::prefix('otp')->group(function () {
@@ -491,7 +497,10 @@ Route::middleware(['auth', 'teams_permission', 'password.expiry', 'password.weak
     Route::prefix('api-proxy')->group(function () {
         Route::get('get', [ApiProxyController::class, 'get'])->name('api-proxy.get');
         Route::post('post', [ApiProxyController::class, 'post'])->name('api-proxy.post');
-        Route::get('clear-cache', [ApiProxyController::class, 'clearCache'])->name('api-proxy.clear-cache');
+        // Aksi destruktif: wajib DELETE (CSRF) dan izin pengaturan aplikasi (#1342).
+        Route::delete('clear-cache', [ApiProxyController::class, 'clearCache'])
+            ->middleware('permission:pengaturan-settings-edit')
+            ->name('api-proxy.clear-cache');
     });
 
     // DataSpasial — seluruh data `ds_*` dibaca/tulis lewat API Satu Data

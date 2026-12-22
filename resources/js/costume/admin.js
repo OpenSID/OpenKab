@@ -34,6 +34,13 @@ function get_xsrf() {
     if (xsrfToken) {
         return xsrfToken;
     } else {
-        return $('meta[name="csrf-token"]').attr("content");
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
     }
 }
+
+// Fungsi global dipakai oleh skrip halaman lain. Didaftarkan eksplisit karena
+// berkas ini dibundel Vite (tidak lagi berupa skrip global langsung).
+window.randColorRGB = randColorRGB;
+window.randColorHex = randColorHex;
+window.readCookie = readCookie;
+window.get_xsrf = get_xsrf;

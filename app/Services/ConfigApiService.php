@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Identitas;
 use Illuminate\Support\Facades\Cache;
 
 class ConfigApiService extends BaseApiService
@@ -54,6 +55,12 @@ class ConfigApiService extends BaseApiService
 
     public function kabupaten(array $filters = [])
     {
+        if (empty($filters)) {
+            $identitas = Identitas::first();
+            $kode_kabupaten = str_replace('.', '', $identitas->kode_kabupaten);
+            $filters['filter[kode_kabupaten]'] = $kode_kabupaten;
+        }
+
         $cacheKey = $this->buildCacheKey('config_kabupaten', $filters);
 
         return Cache::remember($cacheKey, $this->cacheTtl, function () use ($filters) {

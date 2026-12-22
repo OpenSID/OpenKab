@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class IdentitasControllerApiTest extends TestCase
@@ -93,5 +94,28 @@ class IdentitasControllerApiTest extends TestCase
 
         $this->assertTrue(File::exists('public/favicons/favicon-96x96.png'));
         $this->assertDatabaseHas('identitas', $dataLogo);
+    }
+
+    public function test_get_logo()
+    {
+        ob_start();
+        $response = $this->get('/pengaturan/logo');
+        ob_end_clean();
+
+        $response->assertStatus(Response::HTTP_OK);
+    }
+
+    public function test_get_logo_fallback_when_null()
+    {
+        $identitas = \App\Models\Identitas::first();
+        if ($identitas) {
+            $identitas->update(['logo' => null]);
+        }
+
+        ob_start();
+        $response = $this->get('/pengaturan/logo');
+        ob_end_clean();
+
+        $response->assertStatus(Response::HTTP_OK);
     }
 }

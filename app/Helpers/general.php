@@ -3,7 +3,7 @@
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\ImageManager;
 
 define('SASARAN', serialize([
     '1' => 'Penduduk',
@@ -26,13 +26,20 @@ define('ATTRIBUTES', serialize([
     'select-manual' => 'Pilihan (Kustom)',
 ]));
 
+if (! function_exists('csp_nonce')) {
+    function csp_nonce()
+    {
+        return app('csp-nonce');
+    }
+}
+
 if (! function_exists('openkab_versi')) {
     /**
      * OpenKab database gabungan versi.
      */
     function openkab_versi()
     {
-        return 'v2603.0.0';
+        return 'v2611.0.2';
     }
 }
 
@@ -161,18 +168,18 @@ function ambilBerkas($pathBerkas, $tampil = true)
                 break;
         }
 
-        // Generate the server headers
-        header('Content-Type: '.$mime);
-        header('Content-Disposition: inline; filename="'.Str::random(10).'"');
-        header('Expires: 0');
-        header('Content-Transfer-Encoding: binary');
-        header('Content-Length: '.filesize($pathBerkas));
-        header('Cache-Control: private, no-transform, no-store, must-revalidate');
-
-        return readfile($pathBerkas);
+        // Kembalikan response Laravel agar header dan body dikirim oleh siklus response
+        // (bukan dengan header()/readfile() langsung, yang memicu "headers already sent").
+        return response()->file($pathBerkas, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="'.Str::random(10).'"',
+            'Expires' => '0',
+            'Content-Transfer-Encoding' => 'binary',
+            'Cache-Control' => 'private, no-transform, no-store, must-revalidate',
+        ]);
     }
 
-    response()->download(storage_path($pathBerkas));
+    return response()->download(storage_path($pathBerkas));
 }
 
 if (! function_exists('default_favicon')) {
@@ -187,7 +194,7 @@ if (! function_exists('default_favicon')) {
             $pathFavicon = public_path('favicons/'.$favicon);
             if (! file_exists($pathFavicon)) {
                 $filePath = public_path('assets/img/opensid_logo.png');
-                Image::make($filePath)->resize(96, 96)->save($pathFavicon, '100', 'png');
+                ImageManager::gd()->read($filePath)->resize(96, 96)->save($pathFavicon, quality: 100);
             }
         }
     }
@@ -769,7 +776,7 @@ if (! function_exists('convertMenu')) {
             'parent_id' => $parentId,
             'text' => $menu['text'] ?? 'text',
             'href' => $menu['url'] ?? null,
-            'icon' => $menu['icon'],
+            'icon' => $menu['icon'] ?? null,
             'permission' => $menu['permission'] ?? null,
         ];
 

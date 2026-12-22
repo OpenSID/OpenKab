@@ -106,6 +106,7 @@
                                     <th>{{ config('app.sebutanDesa') }}</th>
                                     <th>Kecamatan</th>
                                     <th class="padat">Jumlah Penduduk</th>
+                                    <th class="padat">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -132,25 +133,30 @@
                 serverSide: true,
                 autoWidth: false,
                 ordering: true,
+                order: [
+                    [1, 'asc']
+                ],
                 searchPanes: {
                     viewTotal: false,
                     columns: [0]
                 },
                 ajax: {
                     url: urlPenduduk,
+                    headers: header,
                     method: 'get',
                     data: function(row) {
                         return {
                             "page[size]": row.length,
                             "page[number]": (row.start / row.length) + 1,
                             "filter[search]": row.search.value,
-                            "filter[kode_kabupaten]": $("#filter_kabupaten").val(),
-                            "filter[kode_kecamatan]": $("#filter_kecamatan").val(),
-                            "filter[kode_desa]": $("#filter_desa").val(),
-                            "sort": (row.order[0]?.dir === "asc" ? "" : "-") + row.columns[row
+                            "filter[kode_kabupaten]": $("#filter_kabupaten").val() || '',
+                            "filter[kode_kecamatan]": $("#filter_kecamatan").val() || '',
+                            "filter[kode_desa]": $("#filter_desa").val() || '',
+                            "sort": row.columns[row.order[0]?.column]?.name ?
+                                (row.order[0]?.dir === "asc" ? "" : "-") + row.columns[row
                                     .order[0]
                                     ?.column]
-                                ?.name
+                                ?.name : undefined
                         };
                     },
                     dataSrc: function(json) {
@@ -173,7 +179,7 @@
                         }
                     },
                     {
-                        targets: [0, 1, 2, 3],
+                        targets: 0,
                         orderable: false,
                         searchable: false,
                     },
@@ -197,6 +203,24 @@
                         orderable: true,
                         className: 'text-center'
                     },
+                    {
+                        data: null,
+                        render: function(data, type, row) {
+                            const kodeDesa = (row.attributes && row.attributes.kode_desa) || row.id || '';
+                            if (!kodeDesa) return '';
+
+                            const website = (row.attributes && row.attributes.website) || '';
+                            if (!website) {
+                                return `<span class="sso-website-kosong text-muted" title="Isi URL website desa pada database gabungan agar akses SSO aktif">
+                                    <i class="fas fa-info-circle"></i> URL website belum diisi
+                                </span>`;
+                            }
+
+                            return `<button type="button" class="btn btn-sm btn-primary btn-sso-opensid" data-kode-desa="${kodeDesa}" title="Masuk ke OpenSID">
+                                <i class="fas fa-sign-in-alt"></i> Masuk ke OpenSID
+                            </button>`;
+                        }
+                    },
                 ],
             })
             $('#tabel_penduduk_block').change(function(event) {
@@ -210,8 +234,8 @@
             $(document).on('click', '#reset', function(e) {
                 e.preventDefault();
                 $('#filter_kabupaten').val('').change();
-                $('#filter_kabupaten').val('').change();
-                $('#filter_kabupaten').val('').change();
+                $('#filter_kecamatan').val('').change();
+                $('#filter_desa').val('').change();
 
                 pendudukDatatable.ajax.reload();
             });
@@ -219,6 +243,72 @@
             $('#cetak').on('click', function() {
                 window.open(`{{ url('desa/cetak') }}?${$.param(pendudukDatatable.ajax.params())}`,
                     '_blank');
+            });
+
+            const ssoCsrfToken = '{{ csrf_token() }}';
+            const ssoGenerateUrl = '/sso/generate-session';
+
+            document.addEventListener('click', function(e) {
+                const btn = e.target.closest('.btn-sso-opensid');
+                if (!btn) return;
+
+                e.preventDefault();
+
+                const desaId = btn.getAttribute('data-kode-desa');
+                if (!desaId) return;
+
+                btn.disabled = true;
+
+                fetch(ssoGenerateUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': ssoCsrfToken,
+                            'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({ desa_id: desaId }),
+                    })
+                    .then(function(response) {
+                        return response.json().then(function(data) {
+                            return { ok: response.ok, status: response.status, data: data };
+                        });
+                    })
+                    .then(function(result) {
+                        if (result.data.status !== 'success') {                            
+                            const reason = result.data.message || 'Autentikasi gagal. Silakan coba lagi.';
+                            Swal.fire(
+                                'Gagal',
+                                reason,
+                                'error'
+                            );
+                            return;
+                        }
+
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.target = '_blank';
+                        form.action = result.data.redirect_url;
+                        form.style.display = 'none';
+
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'token';
+                        input.value = result.data.token;
+                        form.appendChild(input);
+
+                        document.body.appendChild(form);
+                        form.submit();
+                    })
+                    .catch(function() {
+                        Swal.fire(
+                            'Gagal',
+                            'Terjadi kesalahan. Silakan coba lagi.',
+                            'error'
+                        );
+                    })
+                    .finally(function() {
+                        btn.disabled = false;
+                    });
             });
 
             @if ($filters['kode_kabupaten'] ?? false)

@@ -497,7 +497,10 @@ Route::middleware(['auth', 'teams_permission', 'password.expiry', 'password.weak
     Route::prefix('api-proxy')->group(function () {
         Route::get('get', [ApiProxyController::class, 'get'])->name('api-proxy.get');
         Route::post('post', [ApiProxyController::class, 'post'])->name('api-proxy.post');
-        Route::get('clear-cache', [ApiProxyController::class, 'clearCache'])->name('api-proxy.clear-cache');
+        // Aksi destruktif: wajib DELETE (CSRF) dan izin pengaturan aplikasi (#1342).
+        Route::delete('clear-cache', [ApiProxyController::class, 'clearCache'])
+            ->middleware('permission:pengaturan-settings-edit')
+            ->name('api-proxy.clear-cache');
     });
 
     // DataSpasial — seluruh data `ds_*` dibaca/tulis lewat API Satu Data

@@ -16,4 +16,4 @@ Di rilis ini, versi 2611.0.2 berisi penambahan dan perbaikan yang diminta penggu
 #### Perubahan Teknis
 
 1. [#961](https://github.com/OpenSID/OpenKab/issues/961) [SECURITY] Audit dan Refactor Raw SQL Query – Parameter Binding Wajib!.
-
+2. [#967](https://github.com/OpenSID/OpenKab/issues/967) [SECURITY] Proteksi .env & Konfigurasi Variabel Lingkungan (Sensitive Infromation Exposure).

@@ -121,7 +121,7 @@ class AuthController extends Controller
         $tokenModel->forceFill([
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
-            'expires_at' => now()->addMinutes(config('sanctum.expiration')),
+            'expires_at' => now()->addMinutes(config('sanctum.token_lifetime')),
         ]);
         $tokenModel->save();
 
@@ -146,7 +146,7 @@ class AuthController extends Controller
                 'access_token' => $token,
                 'refresh_token' => $refreshToken->refresh_token,
                 'token_type' => 'Bearer',
-                'expires_in' => config('sanctum.expiration') * 60, // in seconds
+                'expires_in' => config('sanctum.token_lifetime') * 60, // in seconds
                 'refresh_expires_in' => config('auth.refresh_token_lifetime', 2592000), // 30 days in seconds
             ]);
     }
@@ -156,7 +156,15 @@ class AuthController extends Controller
      */
     protected function logOut(Request $request)
     {
-        auth()->user()->tokens()->delete();
+        $user = auth()->user();
+
+        // Cabut juga seluruh refresh token agar tidak bisa dipakai menerbitkan access token baru.
+        $user->refreshTokens()->where('is_revoked', false)->update([
+            'is_revoked' => true,
+            'revoked_at' => now(),
+            'revoked_reason' => 'logout',
+        ]);
+        $user->tokens()->delete();
 
         return response()->json([
             'message' => 'Berhasil Log Out',
@@ -190,7 +198,7 @@ class AuthController extends Controller
         $tokenModel->forceFill([
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
-            'expires_at' => now()->addMinutes(config('sanctum.expiration')),
+            'expires_at' => now()->addMinutes(config('sanctum.token_lifetime')),
         ]);
         $tokenModel->save();
 
@@ -198,7 +206,7 @@ class AuthController extends Controller
             'message' => 'Token Synchronize',
             'access_token' => $newToken->plainTextToken,
             'token_type' => 'Bearer',
-            'expires_in' => config('sanctum.expiration') * 60,
+            'expires_in' => config('sanctum.token_lifetime') * 60,
         ]);
     }
 }

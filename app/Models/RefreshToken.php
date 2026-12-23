@@ -73,4 +73,26 @@ class RefreshToken extends Model
             'revoked_reason' => $reason,
         ]);
     }
+
+    /**
+     * Cabut semua refresh token aktif yang terikat ke access token tertentu.
+     * Dipanggil sebelum access token dihapus agar refresh token tidak bisa
+     * dipakai lagi untuk menerbitkan access token baru.
+     *
+     * @param  array<int, int|string>  $accessTokenIds
+     */
+    public static function revokeByAccessTokenIds(array $accessTokenIds, string $reason): int
+    {
+        if (empty($accessTokenIds)) {
+            return 0;
+        }
+
+        return static::whereIn('access_token_id', $accessTokenIds)
+            ->where('is_revoked', false)
+            ->update([
+                'is_revoked' => true,
+                'revoked_at' => now(),
+                'revoked_reason' => $reason,
+            ]);
+    }
 }

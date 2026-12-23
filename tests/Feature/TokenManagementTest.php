@@ -34,7 +34,7 @@ class TokenManagementTest extends TestCase
      */
     public function test_token_expiration_is_configured(): void
     {
-        $this->assertEquals(1440, config('sanctum.expiration')); // 24 jam
+        $this->assertEquals(1440, config('sanctum.token_lifetime')); // 24 jam
     }
 
     /**
@@ -233,10 +233,14 @@ class TokenManagementTest extends TestCase
     {
         $token = $this->testUser->createToken('old_token', ['read', 'write']);
         $oldTokenModel = PersonalAccessToken::latest()->first();
+        // Mengikuti kondisi produksi: login selalu mengisi expires_at (createToken Sanctum tidak mengisinya)
         $oldTokenModel->update([
             'ip_address' => '192.168.1.1',
             'user_agent' => 'Test Browser',
+            'expires_at' => now()->addMinutes(config('sanctum.token_lifetime')),
         ]);
+
+        $expectedExpiry = $oldTokenModel->expires_at?->timestamp;
 
         $response = $this->actingAs($this->testUser, 'sanctum')
             ->postJson('/api/v1/tokens/rotate', [
@@ -257,9 +261,16 @@ class TokenManagementTest extends TestCase
                 'message' => 'Token berhasil dirotasi',
                 'data' => [
                     'token_type' => 'Bearer',
-                    'expires_in' => 86400, // 24 jam * 60 menit * 60 detik
                 ],
             ]);
+
+        // expires_in = sisa masa berlaku token lama (sekitar 24 jam), bukan dihitung ulang dari nol
+        $this->assertEqualsWithDelta(86400, $response->json('data.expires_in'), 5);
+
+        // Token baru mewarisi expires_at token lama
+        $newTokenModel = PersonalAccessToken::where('name', 'new_token')->latest('id')->first();
+        $this->assertNotNull($newTokenModel);
+        $this->assertSame($expectedExpiry, $newTokenModel->expires_at?->timestamp);
 
         // Old token should be deleted
         $this->assertDatabaseMissing('personal_access_tokens', [
@@ -421,5 +432,57 @@ class TokenManagementTest extends TestCase
             ->firstWhere('name', 'expired_token');
         
         $this->assertTrue($expiredToken['is_expired']);
+    }
+
+    /**
+     * Token lama tanpa expires_at (default Sanctum) tidak boleh menghasilkan token rotasi
+     * yang tidak pernah kedaluwarsa.
+     */
+    public function test_rotate_token_without_expiry_gets_default_expiry(): void
+    {
+        $this->testUser->createToken('legacy_token', ['*']);
+        $legacy = PersonalAccessToken::where('name', 'legacy_token')->firstOrFail();
+        $this->assertNull($legacy->expires_at);
+
+        $response = $this->actingAs($this->testUser, 'sanctum')
+            ->postJson('/api/v1/tokens/rotate', [
+                'token_id' => $legacy->id,
+                'token_name' => 'rotated_legacy',
+            ]);
+
+        $response->assertOk();
+        $this->assertEqualsWithDelta(86400, $response->json('data.expires_in'), 5);
+
+        $rotated = PersonalAccessToken::where('name', 'rotated_legacy')->firstOrFail();
+        $this->assertNotNull($rotated->expires_at);
+    }
+
+    /**
+     * Umur created_at tidak lagi menentukan validitas token; yang berlaku adalah expires_at.
+     */
+    public function test_token_older_than_24h_valid_until_expires_at(): void
+    {
+        $alive = $this->testUser->createToken('alive');
+        PersonalAccessToken::where('id', $alive->accessToken->id)->update([
+            'created_at' => now()->subDays(2),
+            'expires_at' => now()->addDay(),
+        ]);
+
+        $this->withHeader('Authorization', 'Bearer '.$alive->plainTextToken)
+            ->getJson('/api/v1/user')
+            ->assertOk();
+
+        // Reset guard agar request berikutnya tidak memakai user yang sudah di-cache dari request sebelumnya
+        app('auth')->forgetGuards();
+
+        $expired = $this->testUser->createToken('expired');
+        PersonalAccessToken::where('id', $expired->accessToken->id)->update([
+            'created_at' => now()->subDays(2),
+            'expires_at' => now()->subMinute(),
+        ]);
+
+        $this->withHeader('Authorization', 'Bearer '.$expired->plainTextToken)
+            ->getJson('/api/v1/user')
+            ->assertUnauthorized();
     }
 }

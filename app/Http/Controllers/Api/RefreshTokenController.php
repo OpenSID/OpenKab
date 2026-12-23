@@ -74,7 +74,7 @@ class RefreshTokenController extends Controller
             $newAccessTokenModel->forceFill([
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
-                'expires_at' => now()->addMinutes(config('sanctum.expiration')),
+                'expires_at' => now()->addMinutes(config('sanctum.token_lifetime')),
             ]);
             $newAccessTokenModel->save();
 
@@ -87,18 +87,17 @@ class RefreshTokenController extends Controller
                     'access_token' => $newAccessToken->plainTextToken,
                     'refresh_token' => $newRefreshToken->refresh_token,
                     'token_type' => 'Bearer',
-                    'expires_in' => config('sanctum.expiration') * 60, // in seconds
+                    'expires_in' => config('sanctum.token_lifetime') * 60, // in seconds
                     'refresh_expires_in' => config('auth.refresh_token_lifetime', 2592000), // 30 days in seconds
                 ],
             ]);
         } catch (\Exception $e) {
+            // Detail error hanya dicatat di log server, tidak dikembalikan ke klien.
             Log::error('Refresh token error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
             Log::error('Stack trace: ' . $e->getTraceAsString());
-            
+
             return response()->json([
-                'message' => 'Server Error: ' . $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
+                'message' => 'Terjadi kesalahan pada server. Silakan coba lagi.',
             ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
@@ -155,9 +154,9 @@ class RefreshTokenController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Revoke refresh token error: ' . $e->getMessage());
-            
+
             return response()->json([
-                'message' => 'Server Error: ' . $e->getMessage(),
+                'message' => 'Terjadi kesalahan pada server. Silakan coba lagi.',
             ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Token\RevokeTokenRequest;
 use App\Http\Requests\Token\RotateTokenRequest;
+use App\Models\RefreshToken;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -85,12 +86,13 @@ class TokenController extends Controller
 
         // Prevent revoking the token currently being used
         $currentToken = $user->currentAccessToken();
-        if ($currentToken && $currentToken->id === $tokenId) {
+        if ($currentToken instanceof PersonalAccessToken && $currentToken->id === $tokenId) {
             return response()->json([
                 'message' => 'Tidak dapat mencabut token yang sedang aktif. Gunakan endpoint rotate untuk membuat token baru.',
             ], 400);
         }
 
+        RefreshToken::revokeByAccessTokenIds([$token->id], 'token_revoked');
         $token->delete();
 
         activity('token')
@@ -131,16 +133,23 @@ class TokenController extends Controller
         // Create new token with same abilities
         $newToken = $user->createToken($tokenName, $abilities);
 
+        // Token hasil rotasi mewarisi masa berlaku token lama, agar rotasi berulang
+        // tidak memperpanjang umur token yang bocor. Token lama tanpa expires_at
+        // (default Sanctum, mis. token yang dibuat sebelum fitur ini) diberi masa berlaku
+        // default, supaya rotasi tidak menghasilkan token yang tidak pernah kedaluwarsa.
+        $expiresAt = $oldToken->expires_at ?? now()->addMinutes(config('sanctum.token_lifetime'));
+
         // Update metadata for new token using forceFill since ip_address and user_agent are not fillable
         $newTokenModel = PersonalAccessToken::find($newToken->accessToken->id);
         $newTokenModel->forceFill([
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
-            'expires_at' => now()->addMinutes(config('sanctum.expiration')),
+            'expires_at' => $expiresAt,
         ]);
         $newTokenModel->save();
 
-        // Revoke old token
+        // Revoke old token beserta refresh token yang terikat padanya
+        RefreshToken::revokeByAccessTokenIds([$oldToken->id], 'token_rotated');
         $oldToken->delete();
 
         activity('token')
@@ -158,7 +167,8 @@ class TokenController extends Controller
             'data' => [
                 'access_token' => $newToken->plainTextToken,
                 'token_type' => 'Bearer',
-                'expires_in' => config('sanctum.expiration') * 60, // in seconds
+                // Sisa masa berlaku dalam detik; null jika token lama tidak punya masa berlaku.
+                'expires_in' => $expiresAt ? max(0, $expiresAt->getTimestamp() - now()->getTimestamp()) : null,
             ],
         ]);
     }
@@ -172,11 +182,13 @@ class TokenController extends Controller
         $currentToken = $user->currentAccessToken();
 
         // Delete all tokens except current
-        $deletedCount = $user->tokens()
-            ->when($currentToken, function ($query) use ($currentToken) {
+        $tokensToDelete = $user->tokens()
+            ->when($currentToken instanceof PersonalAccessToken, function ($query) use ($currentToken) {
                 return $query->where('id', '!=', $currentToken->id);
-            })
-            ->delete();
+            });
+
+        RefreshToken::revokeByAccessTokenIds((clone $tokensToDelete)->pluck('id')->all(), 'token_revoke_all');
+        $deletedCount = $tokensToDelete->delete();
 
         activity('token')
             ->causedBy($user)
@@ -197,6 +209,8 @@ class TokenController extends Controller
     public function revokeAllIncludingCurrent(Request $request): JsonResponse
     {
         $user = $request->user();
+        $tokenIds = $user->tokens()->pluck('id')->all();
+        RefreshToken::revokeByAccessTokenIds($tokenIds, 'token_revoke_all_including_current');
         $deletedCount = $user->tokens()->delete();
 
         activity('token')

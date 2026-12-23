@@ -25,7 +25,8 @@ class DetectTokenAnomaly
 
         $currentToken = $user->currentAccessToken();
 
-        if (! $currentToken) {
+        // Hanya token database yang punya metadata IP/user agent (mis. TransientToken dari sesi web tidak).
+        if (! $currentToken instanceof PersonalAccessToken) {
             return $next($request);
         }
 

@@ -163,7 +163,8 @@ Route::middleware(['auth', 'teams_permission', 'password.expiry', 'password.weak
         Route::prefix('database')->group(function () {
             Route::get('/', [App\Http\Controllers\BackupController::class, 'index'])->name('backup.index')->middleware('easyauthorize:pengaturan-database');
             Route::post('/backup', [App\Http\Controllers\BackupController::class, 'run'])->name('backup.store')->middleware('easyauthorize:pengaturan-database');
-            Route::get('/download/{filename}', [App\Http\Controllers\BackupController::class, 'download'])->name('backup.show')->middleware('easyauthorize:pengaturan-database');
+            // Dump memuat seluruh data termasuk hash password: unduh butuh izin edit, bukan sekadar read.
+            Route::get('/download/{filename}', [App\Http\Controllers\BackupController::class, 'download'])->name('backup.show')->middleware(['easyauthorize:pengaturan-database', 'can:pengaturan-database-edit']);
             Route::post('/restore/{filename}', [App\Http\Controllers\BackupController::class, 'restore'])->name('backup.update')->middleware('easyauthorize:pengaturan-database');
             Route::post('/upload-restore', [App\Http\Controllers\BackupController::class, 'uploadAndRestore'])->name('backup.upload')->middleware('easyauthorize:pengaturan-database');
             Route::delete('/{filename}', [App\Http\Controllers\BackupController::class, 'destroy'])->name('backup.destroy')->middleware('easyauthorize:pengaturan-database');

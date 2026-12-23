@@ -10,7 +10,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -92,9 +91,6 @@ class BackupController extends AppBaseController
     public function download(string $filename): BinaryFileResponse|RedirectResponse|StreamedResponse
     {
         abort_if(! $this->isValidFilename($filename), 400, 'Nama file tidak valid.');
-
-        // Dump memuat seluruh data termasuk hash password, jadi unduh butuh hak edit, bukan sekadar read.
-        Gate::authorize('pengaturan-database-edit');
 
         $disk = Storage::disk($this->diskName);
 

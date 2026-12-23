@@ -5,6 +5,7 @@
 /public/favicon.png
 /public/favicon.ico
 /storage/*.key
+/storage/sso/
 /vendor
 .env
 .env.testing
@@ -19,13 +20,14 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
-package-lock.json
 .php-cs-fixer.cache
 
 # E2E Testing
 /test-results/
 /playwright-report/
 .env.e2e
+
+QWEN.md
 /template_ai/
 AGENTS.md
 
@@ -37,5 +39,8 @@ graphify-out
 docs
 specs/
 .opencode/
+.gemini/
 .specify/
 storage/sso
+.claude/
+CLAUDE.md

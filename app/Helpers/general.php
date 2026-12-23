@@ -39,7 +39,27 @@ if (! function_exists('openkab_versi')) {
      */
     function openkab_versi()
     {
-        return 'v2608.0.2';
+        return 'v2611.0.2';
+    }
+}
+
+if (! function_exists('vite_manifest_path')) {
+    /**
+     * Path (relatif ke public) berkas hasil build Vite yang ber-hash, dibaca dari manifest.
+     * Dipakai untuk aset yang dimuat sebagai tag biasa, misalnya di konfigurasi AdminLTE (issue #1340).
+     * Mengembalikan string kosong bila manifest atau entri belum ada.
+     */
+    function vite_manifest_path(string $entry, string $buildDir = 'build'): string
+    {
+        $manifest = public_path($buildDir.'/manifest.json');
+
+        if (! is_file($manifest)) {
+            return '';
+        }
+
+        $file = json_decode((string) file_get_contents($manifest), true)[$entry]['file'] ?? null;
+
+        return $file ? $buildDir.'/'.$file : '';
     }
 }
 
@@ -168,18 +188,18 @@ function ambilBerkas($pathBerkas, $tampil = true)
                 break;
         }
 
-        // Generate the server headers
-        header('Content-Type: '.$mime);
-        header('Content-Disposition: inline; filename="'.Str::random(10).'"');
-        header('Expires: 0');
-        header('Content-Transfer-Encoding: binary');
-        header('Content-Length: '.filesize($pathBerkas));
-        header('Cache-Control: private, no-transform, no-store, must-revalidate');
-
-        return readfile($pathBerkas);
+        // Kembalikan response Laravel agar header dan body dikirim oleh siklus response
+        // (bukan dengan header()/readfile() langsung, yang memicu "headers already sent").
+        return response()->file($pathBerkas, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="'.Str::random(10).'"',
+            'Expires' => '0',
+            'Content-Transfer-Encoding' => 'binary',
+            'Cache-Control' => 'private, no-transform, no-store, must-revalidate',
+        ]);
     }
 
-    response()->download(storage_path($pathBerkas));
+    return response()->download(storage_path($pathBerkas));
 }
 
 if (! function_exists('default_favicon')) {

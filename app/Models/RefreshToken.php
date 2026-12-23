@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class RefreshToken extends Model
 {
@@ -72,6 +74,35 @@ class RefreshToken extends Model
             'revoked_at' => now(),
             'revoked_reason' => $reason,
         ]);
+    }
+
+    /**
+     * Refresh token disimpan dalam bentuk hash SHA-256. Nilai plaintext hanya ada di
+     * respons ke klien dan tidak pernah ditulis ke database.
+     */
+    public static function hashToken(string $plainToken): string
+    {
+        return hash('sha256', $plainToken);
+    }
+
+    /**
+     * Terbitkan refresh token baru untuk user dan kembalikan nilai plaintext-nya.
+     */
+    public static function issue(User $user, int|string $accessTokenId, Request $request): string
+    {
+        $plainToken = Str::random(100);
+
+        static::create([
+            'user_id' => $user->id,
+            'refresh_token' => static::hashToken($plainToken),
+            'access_token_id' => $accessTokenId,
+            'ip_address' => $request->ip() ?? '0.0.0.0',
+            'user_agent' => $request->userAgent() ?? 'Unknown',
+            'expires_at' => now()->addDays(config('auth.refresh_token_lifetime_days', 30)),
+            'is_revoked' => false,
+        ]);
+
+        return $plainToken;
     }
 
     /**

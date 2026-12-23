@@ -126,14 +126,7 @@ class AuthController extends Controller
         $tokenModel->save();
 
         // Create refresh token
-        $refreshToken = RefreshToken::create([
-            'user_id' => $user->id,
-            'refresh_token' => Str::random(100),
-            'access_token_id' => $tokenModel->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'expires_at' => now()->addDays(config('auth.refresh_token_lifetime_days', 30)),
-        ]);
+        $refreshToken = RefreshToken::issue($user, $tokenModel->id, $request);
 
         $token = $newToken->plainTextToken;
         RateLimiter::clear($this->throttleKey());
@@ -144,7 +137,7 @@ class AuthController extends Controller
             ->json([
                 'message' => 'Login Success',
                 'access_token' => $token,
-                'refresh_token' => $refreshToken->refresh_token,
+                'refresh_token' => $refreshToken,
                 'token_type' => 'Bearer',
                 'expires_in' => config('sanctum.token_lifetime') * 60, // in seconds
                 'refresh_expires_in' => config('auth.refresh_token_lifetime', 2592000), // 30 days in seconds

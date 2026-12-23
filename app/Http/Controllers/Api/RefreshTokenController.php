@@ -5,11 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RefreshTokenRequest;
 use App\Models\RefreshToken;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class RefreshTokenController extends Controller
@@ -17,75 +16,82 @@ class RefreshTokenController extends Controller
     /**
      * Refresh access token using refresh token.
      *
+     * Seluruh proses dijalankan dalam satu transaksi dengan baris refresh token dikunci,
+     * sehingga (a) dua request bersamaan dengan token yang sama tidak sama-sama lolos,
+     * dan (b) jika penerbitan token baru gagal, pencabutan token lama ikut dibatalkan.
+     *
      * @param RefreshTokenRequest $request
      * @return JsonResponse
      */
     public function refresh(RefreshTokenRequest $request): JsonResponse
     {
         try {
-            $refreshTokenString = $request->validated('refresh_token');
+            $plainToken = $request->validated('refresh_token');
 
-            // Find the refresh token
-            $refreshToken = RefreshToken::where('refresh_token', $refreshTokenString)->first();
+            $result = DB::transaction(function () use ($plainToken, $request) {
+                $refreshToken = RefreshToken::where('refresh_token', RefreshToken::hashToken($plainToken))
+                    ->lockForUpdate()
+                    ->first();
 
-            if (! $refreshToken) {
-                return response()->json([
-                    'message' => 'Refresh token tidak ditemukan',
-                ], JsonResponse::HTTP_NOT_FOUND);
-            }
+                if (! $refreshToken) {
+                    return ['status' => JsonResponse::HTTP_NOT_FOUND, 'message' => 'Refresh token tidak ditemukan'];
+                }
 
-            // Check if refresh token is valid
-            if (! $refreshToken->isValid()) {
                 if ($refreshToken->is_revoked) {
-                    return response()->json([
-                        'message' => 'Refresh token telah dicabut. Silakan login ulang.',
-                    ], JsonResponse::HTTP_FORBIDDEN);
+                    return ['status' => JsonResponse::HTTP_FORBIDDEN, 'message' => 'Refresh token telah dicabut. Silakan login ulang.'];
                 }
 
                 if ($refreshToken->isExpired()) {
-                    return response()->json([
-                        'message' => 'Refresh token telah expired. Silakan login ulang.',
-                    ], JsonResponse::HTTP_FORBIDDEN);
+                    return ['status' => JsonResponse::HTTP_FORBIDDEN, 'message' => 'Refresh token telah expired. Silakan login ulang.'];
                 }
-            }
 
-            // Get the user
-            $user = $refreshToken->user;
+                $user = $refreshToken->user;
 
-            if (! $user || ! $user->active) {
+                if (! $user || ! $user->active) {
+                    return ['status' => JsonResponse::HTTP_FORBIDDEN, 'message' => 'User tidak ditemukan atau tidak aktif'];
+                }
+
+                // Revoke old refresh token (single use)
+                $refreshToken->revoke('token_refresh');
+
+                // Revoke old access token if exists
+                if ($refreshToken->access_token_id) {
+                    PersonalAccessToken::find($refreshToken->access_token_id)?->delete();
+                }
+
+                // Create new access token
+                $newAccessToken = $user->createToken('auth_token');
+
+                // Update access token with metadata
+                $newAccessTokenModel = PersonalAccessToken::find($newAccessToken->accessToken->id);
+                $newAccessTokenModel->forceFill([
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                    'expires_at' => now()->addMinutes(config('sanctum.token_lifetime')),
+                ]);
+                $newAccessTokenModel->save();
+
+                // Create new refresh token
+                $newRefreshToken = RefreshToken::issue($user, $newAccessTokenModel->id, $request);
+
+                return [
+                    'status' => JsonResponse::HTTP_OK,
+                    'access_token' => $newAccessToken->plainTextToken,
+                    'refresh_token' => $newRefreshToken,
+                ];
+            });
+
+            if ($result['status'] !== JsonResponse::HTTP_OK) {
                 return response()->json([
-                    'message' => 'User tidak ditemukan atau tidak aktif',
-                ], JsonResponse::HTTP_FORBIDDEN);
+                    'message' => $result['message'],
+                ], $result['status']);
             }
-
-            // Revoke old refresh token (single use)
-            $refreshToken->revoke('token_refresh');
-
-            // Revoke old access token if exists
-            if ($refreshToken->access_token_id) {
-                PersonalAccessToken::find($refreshToken->access_token_id)?->delete();
-            }
-
-            // Create new access token
-            $newAccessToken = $user->createToken('auth_token');
-
-            // Update access token with metadata
-            $newAccessTokenModel = PersonalAccessToken::find($newAccessToken->accessToken->id);
-            $newAccessTokenModel->forceFill([
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'expires_at' => now()->addMinutes(config('sanctum.token_lifetime')),
-            ]);
-            $newAccessTokenModel->save();
-
-            // Create new refresh token
-            $newRefreshToken = $this->createRefreshToken($user, $newAccessTokenModel->id, $request);
 
             return response()->json([
                 'message' => 'Token berhasil di-refresh',
                 'data' => [
-                    'access_token' => $newAccessToken->plainTextToken,
-                    'refresh_token' => $newRefreshToken->refresh_token,
+                    'access_token' => $result['access_token'],
+                    'refresh_token' => $result['refresh_token'],
                     'token_type' => 'Bearer',
                     'expires_in' => config('sanctum.token_lifetime') * 60, // in seconds
                     'refresh_expires_in' => config('auth.refresh_token_lifetime', 2592000), // 30 days in seconds
@@ -103,27 +109,6 @@ class RefreshTokenController extends Controller
     }
 
     /**
-     * Create a new refresh token.
-     *
-     * @param User $user
-     * @param int $accessTokenId
-     * @param Request $request
-     * @return RefreshToken
-     */
-    private function createRefreshToken(User $user, int $accessTokenId, Request $request): RefreshToken
-    {
-        return RefreshToken::create([
-            'user_id' => $user->id,
-            'refresh_token' => Str::random(100),
-            'access_token_id' => $accessTokenId,
-            'ip_address' => $request->ip() ?? '0.0.0.0',
-            'user_agent' => $request->userAgent() ?? 'Unknown',
-            'expires_at' => now()->addDays(config('auth.refresh_token_lifetime_days', 30)),
-            'is_revoked' => false,
-        ]);
-    }
-
-    /**
      * Revoke refresh token (logout).
      *
      * @param RefreshTokenRequest $request
@@ -132,8 +117,8 @@ class RefreshTokenController extends Controller
     public function revoke(RefreshTokenRequest $request): JsonResponse
     {
         try {
-            $refreshTokenString = $request->validated('refresh_token');
-            $refreshToken = RefreshToken::where('refresh_token', $refreshTokenString)->first();
+            $plainToken = $request->validated('refresh_token');
+            $refreshToken = RefreshToken::where('refresh_token', RefreshToken::hashToken($plainToken))->first();
 
             if (! $refreshToken) {
                 return response()->json([

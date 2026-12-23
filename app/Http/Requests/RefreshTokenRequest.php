@@ -22,7 +22,17 @@ class RefreshTokenRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'refresh_token' => 'required|string|exists:refresh_tokens,refresh_token',
+            'refresh_token' => [
+                'bail',
+                'required',
+                'string',
+                // Kolom disimpan dalam bentuk hash, jadi input harus di-hash dulu sebelum dicek.
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (! \App\Models\RefreshToken::where('refresh_token', \App\Models\RefreshToken::hashToken((string) $value))->exists()) {
+                        $fail('Refresh token tidak valid');
+                    }
+                },
+            ],
         ];
     }
 

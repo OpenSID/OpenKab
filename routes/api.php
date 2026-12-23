@@ -20,7 +20,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 // Token Management Routes
-Route::middleware('auth:sanctum')->prefix('tokens')->group(function () {
+Route::middleware(['auth:sanctum', 'token.anomaly'])->prefix('tokens')->group(function () {
     Route::get('/', [TokenController::class, 'index'])->name('api.tokens.index');
     Route::get('/{tokenId}', [TokenController::class, 'show'])->name('api.tokens.show');
     Route::post('/revoke', [TokenController::class, 'revoke'])->name('api.tokens.revoke');

@@ -44,10 +44,11 @@ class RefreshTokenTest extends TestCase
         $response->assertStatus(Response::HTTP_OK)
             ->assertJson(['message' => 'Login Success']);
 
-        $this->assertArrayHasKey('refresh_token', $response->json());
-        $this->assertArrayHasKey('access_token', $response->json());
-        $this->assertArrayHasKey('expires_in', $response->json());
-        $this->assertArrayHasKey('refresh_expires_in', $response->json());
+        $this->assertArrayHasKey('refresh_token', $response->json('data'));
+        $this->assertArrayHasKey('access_token', $response->json('data'));
+        $this->assertArrayHasKey('expires_in', $response->json('data'));
+        $this->assertArrayHasKey('refresh_expires_in', $response->json('data'));
+        $this->assertSame(30 * 86400, $response->json('data.refresh_expires_in'));
     }
 
     /**
@@ -59,7 +60,7 @@ class RefreshTokenTest extends TestCase
             'email' => $this->user->email,
             'password' => 'password123',
         ]);
-        $plain = $response->json('refresh_token');
+        $plain = $response->json('data.refresh_token');
 
         $this->assertDatabaseMissing('refresh_tokens', ['refresh_token' => $plain]);
         $this->assertDatabaseHas('refresh_tokens', [
@@ -100,7 +101,7 @@ class RefreshTokenTest extends TestCase
             'email' => $this->user->email,
             'password' => 'password123',
         ])->json();
-        $oldRefresh = $login['refresh_token'];
+        $oldRefresh = $login['data']['refresh_token'];
 
         $first = $this->postJson('/api/v1/refresh-token/refresh', ['refresh_token' => $oldRefresh]);
         $first->assertOk();
@@ -125,10 +126,10 @@ class RefreshTokenTest extends TestCase
             'password' => 'password123',
         ])->json();
 
-        $this->postJson('/api/v1/refresh-token/revoke', ['refresh_token' => $login['refresh_token']])
+        $this->postJson('/api/v1/refresh-token/revoke', ['refresh_token' => $login['data']['refresh_token']])
             ->assertOk();
 
-        $this->postJson('/api/v1/refresh-token/refresh', ['refresh_token' => $login['refresh_token']])
+        $this->postJson('/api/v1/refresh-token/refresh', ['refresh_token' => $login['data']['refresh_token']])
             ->assertStatus(Response::HTTP_FORBIDDEN);
     }
 
@@ -142,7 +143,7 @@ class RefreshTokenTest extends TestCase
             'email' => $this->user->email,
             'password' => 'password123',
         ])->json();
-        $plain = $login['refresh_token'];
+        $plain = $login['data']['refresh_token'];
 
         $dispatcher = PersonalAccessToken::getEventDispatcher();
         PersonalAccessToken::creating(function () {

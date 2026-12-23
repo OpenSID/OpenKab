@@ -72,7 +72,17 @@ class DetectTokenAnomaly
                 'ip_address' => $currentIp,
                 'user_agent' => $currentUserAgent,
             ]);
-            $currentToken->save();
+
+            // Gagal menyimpan metadata tidak boleh menghentikan request user yang sah.
+            try {
+                $currentToken->save();
+            } catch (\Throwable $e) {
+                Log::error('Failed to update token metadata after anomaly', [
+                    'error' => $e->getMessage(),
+                    'user_id' => $user->id,
+                    'token_id' => $currentToken->id,
+                ]);
+            }
 
             // Log activity for security audit
             try {

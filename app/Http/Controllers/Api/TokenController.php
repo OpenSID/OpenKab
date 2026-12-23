@@ -9,6 +9,7 @@ use App\Models\RefreshToken;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class TokenController extends Controller
@@ -19,11 +20,18 @@ class TokenController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $tokens = $user->tokens()->orderBy('created_at', 'desc')->get();
+        $perPage = min(max((int) $request->query('per_page', 50), 1), 100);
+        $tokens = $user->tokens()->orderBy('created_at', 'desc')->paginate($perPage);
 
         return response()->json([
             'message' => 'Daftar token berhasil diambil',
-            'data' => $tokens->map(function ($token) {
+            'meta' => [
+                'current_page' => $tokens->currentPage(),
+                'last_page' => $tokens->lastPage(),
+                'per_page' => $tokens->perPage(),
+                'total' => $tokens->total(),
+            ],
+            'data' => $tokens->getCollection()->map(function ($token) {
                 return [
                     'id' => $token->id,
                     'name' => $token->name,
@@ -130,27 +138,34 @@ class TokenController extends Controller
         // Get old token abilities
         $abilities = $oldToken->abilities ?? ['*'];
 
-        // Create new token with same abilities
-        $newToken = $user->createToken($tokenName, $abilities);
-
         // Token hasil rotasi mewarisi masa berlaku token lama, agar rotasi berulang
         // tidak memperpanjang umur token yang bocor. Token lama tanpa expires_at
         // (default Sanctum, mis. token yang dibuat sebelum fitur ini) diberi masa berlaku
         // default, supaya rotasi tidak menghasilkan token yang tidak pernah kedaluwarsa.
         $expiresAt = $oldToken->expires_at ?? now()->addMinutes(config('sanctum.token_lifetime'));
 
-        // Update metadata for new token using forceFill since ip_address and user_agent are not fillable
-        $newTokenModel = PersonalAccessToken::find($newToken->accessToken->id);
-        $newTokenModel->forceFill([
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'expires_at' => $expiresAt,
-        ]);
-        $newTokenModel->save();
+        // Pembuatan token baru dan penghapusan token lama harus berhasil bersama-sama.
+        // Jika salah satu gagal, keduanya dibatalkan agar user tidak kehilangan token lama
+        // tanpa mendapat pengganti.
+        $newToken = DB::transaction(function () use ($user, $oldToken, $tokenName, $abilities, $expiresAt, $request) {
+            // Create new token with same abilities
+            $newToken = $user->createToken($tokenName, $abilities);
 
-        // Revoke old token beserta refresh token yang terikat padanya
-        RefreshToken::revokeByAccessTokenIds([$oldToken->id], 'token_rotated');
-        $oldToken->delete();
+            // Update metadata for new token using forceFill since ip_address and user_agent are not fillable
+            $newTokenModel = PersonalAccessToken::find($newToken->accessToken->id);
+            $newTokenModel->forceFill([
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'expires_at' => $expiresAt,
+            ]);
+            $newTokenModel->save();
+
+            // Revoke old token beserta refresh token yang terikat padanya
+            RefreshToken::revokeByAccessTokenIds([$oldToken->id], 'token_rotated');
+            $oldToken->delete();
+
+            return $newToken;
+        });
 
         activity('token')
             ->causedBy($user)

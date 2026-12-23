@@ -29,7 +29,8 @@ return [
     |
     */
 
-    'refresh_token_lifetime' => env('REFRESH_TOKEN_LIFETIME', 2592000), // 30 days
+    // Satu sumber kebenaran untuk masa berlaku refresh token (dalam hari).
+    // Dipakai untuk expires_at saat menerbitkan dan untuk refresh_expires_in di respons.
     'refresh_token_lifetime_days' => env('REFRESH_TOKEN_LIFETIME_DAYS', 30),
 
     /*

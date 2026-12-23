@@ -106,7 +106,7 @@ Route::middleware(['auth:sanctum', 'token.anomaly'])->group(function () {
 });
 
 // Refresh Token Management (no auth:sanctum needed - uses refresh token)
-Route::prefix('refresh-token')->group(function () {
+Route::prefix('refresh-token')->middleware('throttle:30,1')->group(function () {
     Route::post('/refresh', [RefreshTokenController::class, 'refresh']);
     Route::post('/revoke', [RefreshTokenController::class, 'revoke']);
     Route::post('/revoke-all', [RefreshTokenController::class, 'revokeAll'])->middleware('auth:sanctum');

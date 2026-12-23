@@ -94,7 +94,7 @@ class RefreshTokenController extends Controller
                     'refresh_token' => $result['refresh_token'],
                     'token_type' => 'Bearer',
                     'expires_in' => config('sanctum.token_lifetime') * 60, // in seconds
-                    'refresh_expires_in' => config('auth.refresh_token_lifetime', 2592000), // 30 days in seconds
+                    'refresh_expires_in' => config('auth.refresh_token_lifetime_days', 30) * 86400, // sesuai masa berlaku yang dipakai saat menerbitkan
                 ],
             ]);
         } catch (\Exception $e) {

@@ -57,16 +57,22 @@ class TokenManagementTest extends TestCase
         $response->assertStatus(Response::HTTP_OK)
             ->assertJsonStructure([
                 'message',
-                'access_token',
-                'token_type',
-                'expires_in',
+                'data' => [
+                    'access_token',
+                    'refresh_token',
+                    'token_type',
+                    'expires_in',
+                    'refresh_expires_in',
+                ],
             ])
             ->assertJson([
-                'token_type' => 'Bearer',
-                'expires_in' => 86400, // 24 jam * 60 menit * 60 detik
+                'data' => [
+                    'token_type' => 'Bearer',
+                    'expires_in' => 86400, // 24 jam * 60 menit * 60 detik
+                ],
             ]);
 
-        $this->token = $response->json('access_token');
+        $this->token = $response->json('data.access_token');
 
         // Verify token exists in database with expiration
         $this->assertDatabaseHas('personal_access_tokens', [
@@ -484,5 +490,49 @@ class TokenManagementTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$expired->plainTextToken)
             ->getJson('/api/v1/user')
             ->assertUnauthorized();
+    }
+
+    /**
+     * Jika pembuatan token baru gagal, token lama tidak boleh ikut dihapus.
+     */
+    public function test_rotate_rolls_back_when_new_token_creation_fails(): void
+    {
+        $old = $this->testUser->createToken('old_rollback');
+        $oldId = $old->accessToken->id;
+
+        $dispatcher = PersonalAccessToken::getEventDispatcher();
+        PersonalAccessToken::creating(function () {
+            throw new \RuntimeException('boom');
+        });
+
+        try {
+            $response = $this->actingAs($this->testUser, 'sanctum')
+                ->postJson('/api/v1/tokens/rotate', [
+                    'token_id' => $oldId,
+                    'token_name' => 'rotated_rollback',
+                ]);
+        } finally {
+            $dispatcher->forget('eloquent.creating: '.PersonalAccessToken::class);
+        }
+
+        $response->assertStatus(500);
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $oldId]);
+    }
+
+    /**
+     * Pagination daftar token: data tetap berbentuk daftar, dan meta ikut dikirim.
+     */
+    public function test_token_index_is_paginated(): void
+    {
+        $this->testUser->createToken('p1');
+        $this->testUser->createToken('p2');
+
+        $response = $this->actingAs($this->testUser, 'sanctum')
+            ->getJson('/api/v1/tokens?per_page=1');
+
+        $response->assertOk()
+            ->assertJsonPath('meta.per_page', 1)
+            ->assertJsonCount(1, 'data');
+        $this->assertGreaterThanOrEqual(2, $response->json('meta.total'));
     }
 }

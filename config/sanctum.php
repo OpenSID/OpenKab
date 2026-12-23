@@ -47,7 +47,12 @@ return [
     |
     */
 
+    // null: Guard tidak lagi menolak token berdasarkan umur created_at. Masa berlaku
+    // setiap token ditentukan oleh kolom expires_at (lihat token_lifetime).
     'expiration' => null,
+
+    // Masa berlaku default (menit) untuk access token baru, disimpan ke expires_at.
+    'token_lifetime' => (int) env('API_TOKEN_LIFETIME', 1440),
 
     /*
     |--------------------------------------------------------------------------

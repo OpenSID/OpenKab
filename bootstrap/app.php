@@ -4,6 +4,7 @@ use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\CheckPasswordExpiry;
 use App\Http\Middleware\CheckPresisiStatus;
 use App\Http\Middleware\CspExclusion;
+use App\Http\Middleware\DetectTokenAnomaly;
 use App\Http\Middleware\EasyAuthorize;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\GlobalRateLimiter;
@@ -136,6 +137,7 @@ return Application::configure(
             '2fa' => TwoFactorMiddleware::class,
             'sso.callback' => SsoCallbackAuth::class,
             'sso.ip-whitelist' => SsoIpWhitelist::class,
+            'token.anomaly' => DetectTokenAnomaly::class,
         ]);
 
         $middleware->statefulApi();

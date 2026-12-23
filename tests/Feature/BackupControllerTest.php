@@ -462,8 +462,15 @@ class BackupControllerTest extends BaseTestCase
 
     public function test_download_requires_edit_permission(): void
     {
-        $user = auth()->user();
-        $user->revokePermissionTo(Permission::findByName('pengaturan-database-edit', 'web'));
+        // User baru dengan izin read saja, tanpa role. Jangan mencabut izin dari user admin:
+        // di CI, izin edit bisa datang dari role administrator, dan revokePermissionTo tidak menghapusnya.
+        $team = Team::query()->where('name', 'administrator')->first() ?? Team::first();
+        setPermissionsTeamId($team->id);
+
+        $reader = User::factory()->create();
+        $reader->team()->attach($team->id);
+        $reader->givePermissionTo(Permission::findOrCreate('pengaturan-database-read', 'web'));
+        $this->actingAsAdmin($reader);
 
         Storage::disk($this->diskName)->put('dump.zip', 'fake-backup-content');
 

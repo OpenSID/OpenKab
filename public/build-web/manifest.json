@@ -1,6 +1,6 @@
 {
-  "_jquery-BBd7f8ql.js": {
-    "file": "assets/jquery-BBd7f8ql.js",
+  "_jquery-7EJITNQ7.js": {
+    "file": "assets/jquery-7EJITNQ7.js",
     "name": "jquery"
   },
   "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.ttf": {
@@ -66,27 +66,27 @@
     "isEntry": true
   },
   "resources/js/costume/admin.js": {
-    "file": "assets/admin-B4CLjg7Q.js",
+    "file": "assets/admin-C_goVMtN.js",
     "name": "admin",
     "src": "resources/js/costume/admin.js",
     "isEntry": true
   },
   "resources/js/web.js": {
-    "file": "assets/web-CyODKOuM.js",
+    "file": "assets/web-Brtmc9Dm.js",
     "name": "web",
     "src": "resources/js/web.js",
     "isEntry": true,
     "imports": [
-      "_jquery-BBd7f8ql.js"
+      "_jquery-7EJITNQ7.js"
     ]
   },
   "resources/js/web/main.js": {
-    "file": "assets/main-CV1mLdFZ.js",
+    "file": "assets/main-Ca9r7-Lr.js",
     "name": "main",
     "src": "resources/js/web/main.js",
     "isEntry": true,
     "imports": [
-      "_jquery-BBd7f8ql.js"
+      "_jquery-7EJITNQ7.js"
     ]
   },
   "resources/sass/web.scss": {

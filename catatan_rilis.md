@@ -24,3 +24,4 @@ Di rilis ini, versi 2611.0.2 berisi penambahan dan perbaikan yang diminta penggu
 4. [#1340](https://github.com/OpenSID/OpenKab/issues/1340) fix(asset): fingerprint aset non-Vite agar tidak tertahan cache 30 hari.
 5. [#1341](https://github.com/OpenSID/OpenKab/issues/1341) Fix: batasi host dan atur Cache-Control pada /image-proxy.
 6. [#1343](https://github.com/OpenSID/OpenKab/issues/1343) CI memeriksa `public/build` dan `public/build-web` sesuai `package-lock.json` dan sumber, serta aset Vite ber-hash dikirim dengan `Cache-Control: public, max-age=31536000, immutable` (Apache).
+7. [#1328](https://github.com/OpenSID/OpenKab/issues/1328) [SECURITY] Pembaruan dependensi Composer dan NPM untuk menutup alert Dependabot (Laravel, Carbon, Yajra DataTables, Guzzle, Symfony, Vite, Terser).

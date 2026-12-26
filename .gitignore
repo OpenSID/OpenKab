@@ -36,7 +36,8 @@ tests/Browser/Screenshots/
 tests/Browser/screenshots/
 tests/Browser/.session_state.json
 graphify-out
-docs
+docs/*
+!docs/info-bencana/
 specs/
 .opencode/
 .gemini/

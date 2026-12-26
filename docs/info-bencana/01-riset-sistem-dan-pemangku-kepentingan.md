@@ -123,7 +123,60 @@ Camat **bukan sekadar simpul relay** — punya kewenangan formal, meski terbatas
 
 **Implikasi untuk desain**: kecamatan sebaiknya diberi tahu **secara paralel** dengan BPBD/Pusdalops-PB, bukan sebagai perantara wajib yang harus dilewati — konsisten dengan temuan di bagian 3 bahwa laporan desa idealnya tidak terhambat menunggu persetujuan Camat sebelum sampai ke BPBD. Camat tetap perlu visibilitas (untuk SPM & koordinasi kecamatan), dan Kasi Trantib kemungkinan jadi titik kontak operasional kecamatan yang relevan untuk TRC/respons lapangan.
 
-## 6. Pertanyaan terbuka untuk langkah berikutnya
+## 6. Aplikasi non-pemerintah: komersial, open source, dan komunitas
+
+Berbeda dari bagian 1 (sistem pemerintah), bagian ini melihat solusi **di luar pemerintah** — relevan karena setidaknya satu platform non-pemerintah sudah terbukti punya jembatan nyata ke sistem resmi Indonesia.
+
+### Preseden paling relevan: PetaBencana.id (Yayasan Peta Bencana / Disaster Map Foundation)
+- Platform **open-source, gratis**, awalnya dibangun oleh MIT Urban Risk Lab bersama Jakarta Emergency Management Agency, Twitter Inc, dan pendanaan USAID; kini dikelola yayasan nonprofit **Yayasan Peta Bencana**.
+- Cara kerja: "mendengarkan" unggahan media sosial terkait bencana (awalnya Twitter), lalu mengundang pengunggah mengonfirmasi/menambah detail lewat chatbot — mengubah laporan informal warga menjadi peta banjir real-time yang terverifikasi.
+- **Temuan penting**: data crowdsourced dari platform ini masuk ke **InAWARE**, sistem pendukung keputusan yang benar-benar dipakai operasional oleh BNPB dan Pemprov DKI Jakarta. Ini contoh nyata data non-pemerintah (bersumber dari warga/medsos) yang sudah mengalir **masuk** ke sistem resmi pemerintah — preseden paling dekat dengan yang ingin kita bangun, hanya saja sumbernya warga individu/medsos, bukan institusi desa.
+- Berkembang ke Filipina, Vietnam, Hong Kong. Pada 2025 meluncurkan **Peta Gotong Royong** — chatbot AI (BencanaBot) yang memandu warga melaporkan kebutuhan atau menawarkan bantuan, dipadankan peer-to-peer lewat WhatsApp; memenangkan SAFE STEPS D-Tech Award 2025. (Catatan: klaim "70% lebih cepat" berasal dari materi promosi yayasan sendiri, belum ada verifikasi independen yang ditemukan.)
+
+### Qlue — bukan khusus bencana, tapi pipa "laporan warga → dashboard pemerintah" yang sudah berjalan
+- Aplikasi pengaduan warga DKI Jakarta (banjir, kebakaran, kejahatan, sampah), bekerja sama dengan Pemprov DKI sejak 2014, terhubung ke portal Jakarta Smart City.
+- Pernah dilaporkan menangani puluhan ribu laporan/hari (2016) dan diklaim meluas ke ~25 kota (2019) — sumber yang ditemukan sudah lama (2016–2019), skala operasional 2026 belum terkonfirmasi.
+- Relevan sebagai referensi UX/alur kerja "warga lapor → pemerintah dashboard", meski bukan platform bencana murni.
+
+### Alat open-source crisis-mapping global dengan sejarah di Indonesia
+- **Ushahidi** — open-source (lisensi AGPL), menerima laporan via SMS/Twitter/RSS/email; disebut pernah dipakai dalam respons krisis di Indonesia (di antara banyak negara lain).
+- **Sahana / Sahana Eden** — yayasan nonprofit, lahir dari respons tsunami 2004; pernah dipakai di Indonesia pasca gempa Yogyakarta 2006 oleh kelompok masyarakat sipil "Indonesia Relief Source"; ada laporan (belum terkonfirmasi statusnya saat ini) bahwa BNPB sempat berencana mengadopsinya secara resmi.
+
+### Platform komersial (sebagian besar konteks AS/global, bukan spesifik Indonesia)
+- **Everbridge** — platform mass-notification/critical event management komersial; dipakai organisasi relawan seperti Team Rubicon untuk memobilisasi responder lewat SMS/telepon/email. Lebih cocok sebagai model untuk sisi "notifikasi ke otoritas/relawan" di alur kita, bukan untuk sisi pelaporan warga.
+- **Crisis Cleanup** — alat nonprofit AS yang memadankan rumah tangga terdampak bencana dengan tim relawan lewat hotline + web; referensi yang masuk akal untuk koordinasi pasca-laporan, bukan untuk pelaporan awal.
+
+### Prototipe akademik/komunitas (level skripsi/tesis, belum tentu sistem produksi yang berkelanjutan)
+- **Gotong Royong/Gotro (UGM)** — relawan melaporkan kondisi tempat pengungsian, diverifikasi admin sebelum dipublikasikan.
+- **Sigana** — aplikasi volunteered geographic information untuk kondisi bencana di area Merapi.
+- **Kitana (2019)** — prototipe Android dengan fitur crowdsourcing penyebaran info bencana antarpengguna.
+- **Prototipe IPB (2025)** — mengklasifikasikan tweet berbahasa Indonesia terkait bencana untuk peringatan dini berbasis komunitas.
+- Pola yang konsisten di semua contoh ini: **laporan warga/relawan → verifikasi manusia → publikasi** — sama dengan pola yang sudah kita pertimbangkan untuk alur OpenSID → OpenKab.
+
+**Implikasi untuk desain**: PetaBencana.id adalah satu-satunya kasus di mana platform non-pemerintah Indonesia sudah punya jembatan nyata ke sistem resmi BNPB (InAWARE). Perlu dicek sebagai pertanyaan terbuka apakah BPBD kabupaten sasaran sudah memakai data PetaBencana.id — jika ya, OpenKab mungkin lebih tepat diposisikan sebagai **pelengkap** kanal crowdsourced/medsos yang sudah ada (dengan sumber data yang lebih terverifikasi secara institusional, dari aparat desa), bukan sebagai jembatan desa-ke-pemerintah pertama yang pernah ada.
+
+## 7. Aplikasi mobile untuk pelaporan & respons bencana
+
+Karena hampir semua pemangku kepentingan (warga, Kepala Desa, petugas BPBD/Pusdalops, TRC) kemungkinan memakai HP, bukan laptop/desktop, bagian ini fokus khusus pada **aplikasi mobile-native dan kanal mobile-first** — bukan sekadar sistem web yang kebetulan bisa dibuka di HP.
+
+### Aplikasi pemerintah dengan fungsi pelaporan/peringatan
+- **InaRISK Personal** (BNPB, Android/iOS) — aplikasi konsumen utama BNPB, tapi orientasinya mengecek tingkat risiko lokasi sendiri & rekomendasi mitigasi, **bukan** pelaporan kejadian secara umum. Fitur pelaporan yang terkonfirmasi hanya untuk kasus deforestasi, bukan kejadian bencana secara luas. Tidak ditemukan fitur push alert peringatan dini — ini alat cek/lookup, bukan sistem notifikasi.
+- **MAGMA Indonesia** (PVMBG/Badan Geologi, Kementerian ESDM — Android terkonfirmasi, status iOS simpang siur antar sumber) — **preseden pemerintah paling dekat** dengan "warga lapor bencana lewat HP" yang ditemukan: ada fitur eksplisit **"Lapor Bencana"** untuk bencana geologi (gunung api, longsor/gerakan tanah), terbuka untuk masyarakat, Pemda, maupun pihak lain, plus fitur "Geohazard Location Awareness" yang mengecek posisi pengguna terhadap kawasan rawan. Update terbaru 22 Okt 2026.
+- **InfoBMKG** (aplikasi resmi BMKG) — info cuaca/iklim/gempa, dengan fitur crowdsourcing yang memungkinkan pengguna mengirim kondisi cuaca/gempa yang dirasakan di sekitarnya.
+- **JAKI** (super-app Pemprov DKI Jakarta) — tidak membuat aplikasi bencana terpisah; justru membungkus **"Jakarta Siaga 112"** sebagai salah satu fitur di dalam aplikasi layanan kota yang lebih luas, khusus untuk laporan darurat non-medis termasuk bencana alam. Pilihan desain yang berbeda dari BNPB (satu aplikasi super vs. aplikasi terpisah per topik).
+- **Qlue** (lihat bagian 6) — aplikasi native, pengaduan warga umum termasuk banjir/kebakaran, masuk ke dashboard Jakarta Smart City.
+
+### Pelaporan lewat aplikasi chat — tanpa perlu instal aplikasi baru
+- **PetaBencana.id / BencanaBot** — desain paling pragmatis dari sisi mobile yang ditemukan: **tidak ada aplikasi khusus yang perlu diinstal**. Pelaporan sepenuhnya lewat aplikasi yang sudah dipakai warga — WhatsApp (+628584-BENCANA), Telegram (@bencanabot), Twitter/X, dan Facebook Messenger — dengan peta hasilnya sendiri dideskripsikan sebagai "mobile-centric website". Mengingat dominasi WhatsApp di Indonesia, pendekatan tanpa-instal ini tampak sengaja dipilih untuk mengurangi hambatan bagi pengguna HP kelas bawah.
+- **BMKG WhatsApp Channel (WA ChannelBMKG)** — kanal siaran satu arah resmi untuk literasi/mitigasi, bukan kanal pelaporan.
+
+### Peringatan otomatis level OS/operator seluler (bukan aplikasi)
+- **Android Earthquake Alerts (Google)** — terpasang langsung di Android, mengubah HP jadi jaringan seismik crowdsourced dengan push alert otomatis; Google umumkan perluasan ke 200+ region pada Okt 2026, tapi **belum terkonfirmasi apakah Indonesia termasuk daftar itu** — satu sumber menyebut ada "deteksi" di data Indonesia tanpa memastikan alert benar-benar terkirim di sana.
+- **Cell Broadcast System (CBS)**, model "alert otomatis muncul di semua HP dalam jangkauan" ala Jepang — Indonesia sudah merencanakan ini bertahun-tahun (perkiraan Kominfo 2024 sekitar Rp157,6 miliar), dan per Desember 2026 BMKG/Komdigi masih menyebutnya tahap "eksplorasi", bukan sistem nasional yang sudah hidup. Satu artikel menyebut ada uji coba level operator (Telkomsel), tapi push alert otomatis nasional belum bisa dianggap infrastruktur yang sudah tersedia untuk didesain.
+
+**Implikasi untuk desain**: pola pada solusi yang paling pragmatis dari sisi mobile (PetaBencana.id, JAKI) adalah **menghindari meminta instal aplikasi baru** — baik dengan menumpangkan pelaporan ke aplikasi chat yang sudah dipakai warga, atau ke super-app pemerintah yang sudah ada. Untuk alur desa kita, ini mengarah ke: antarmuka "posting" di sisi OpenSID sebaiknya berupa form web mobile-friendly di admin OpenSID yang sudah dipakai Kepala Desa/operator, bukan aplikasi baru — dan fitur "Lapor Bencana" MAGMA Indonesia layak dipelajari lebih detail sebagai satu-satunya preseden pemerintah yang benar-benar hidup untuk alur pelaporan warga end-to-end.
+
+## 8. Pertanyaan terbuka untuk langkah berikutnya
 1. Apakah BPBD kabupaten/kota sasaran (mis. Agam, Pasaman Barat, Tanah Datar) sudah punya sistem (seperti SILANA) yang perlu diintegrasikan, atau kosong sama sekali?
 2. Siapa persisnya penanggung jawab di desa yang akan memposting dari OpenSID — dugaan sementara **operator desa/Kepala Desa/Sekdes** yang memverifikasi laporan informal dari RT/Satlinmas/Satgas Destana (lihat bagian 3), tapi belum terkonfirmasi ke regulasi/praktik lapangan langsung.
 3. Channel notifikasi apa yang realistis untuk Pusdalops-PB — WhatsApp/SMS gateway, email, atau dashboard yang mereka pantau aktif 24 jam?
@@ -133,6 +186,8 @@ Camat **bukan sekadar simpul relay** — punya kewenangan formal, meski terbatas
 7. Apakah ada format standar laporan bencana nasional (Perka BNPB No. 8 Tahun 2011 tentang Standardisasi Data Kebencanaan) yang perlu diikuti struktur datanya agar laporan OpenSID kompatibel dengan ekspektasi BPBD/DIBI.
 8. Perlu konfirmasi langsung ke kabupaten sasaran: siapa saja anggota Posko PDB setempat (lihat bagian 4) secara pasti — komposisinya ditetapkan per Perbup/SK kabupaten, belum ditemukan daftar standar nasional — dan apakah Dinas Sosial/Dinas PU memang perlu akses langsung ke laporan OpenKab, atau cukup diteruskan manual oleh Pusdalops-PB.
 9. Apakah kecamatan sasaran sudah menjalankan program **Kencana (Kecamatan Tangguh Bencana)** — jika ya, siapa di kecamatan itu yang jadi kontak person untuk SPM sub-urusan Bencana, dan apakah Kasi Trantib memang unit yang tepat untuk notifikasi operasional (bukan Camat langsung).
+10. Apakah BPBD provinsi/kabupaten sasaran (Sumbar) sudah memakai atau terhubung dengan data **PetaBencana.id**/InAWARE — jika ya, perlu didesain apakah OpenKab melengkapi kanal itu (data terverifikasi institusional dari desa) atau justru tumpang tindih.
+11. Perlu dipelajari lebih detail alur "Lapor Bencana" di MAGMA Indonesia (siapa yang memverifikasi, format datanya, apakah terhubung ke BPBD daerah) sebagai referensi desain, dan dikonfirmasi apakah Android Earthquake Alerts Google benar-benar aktif mengirim alert di Indonesia (bukan hanya mendeteksi).
 
 ## Sumber
 - [BNPB perkuat kesiapsiagaan jelang Lebaran 2026 — InaRISK terintegrasi BMKG/Basarnas/CCTV](https://www.metrotvnews.com/read/kewCjlYE-bnpb-perkuat-kesiapsiagaan-bencana-jelang-lebaran-2026)
@@ -169,3 +224,26 @@ Camat **bukan sekadar simpul relay** — punya kewenangan formal, meski terbatas
 - [Perbup Bintan No. 81/2022 — tugas TRC: kaji cepat, bantuan awal, pelaporan](https://peraturan.bpk.go.id/Download/306308/Perbup%20Bintan%20No%2081%20Tahun%202022.pdf)
 - [BPBD Batang — peningkatan kapasitas TRC melibatkan Kasi Trantib Kecamatan, TNI, Polri, PMI](https://infopublik.id/kategori/nusantara/986100/bpbd-batang-gelar-peningkatan-kapasitas-tim-reaksi-cepat-penanggulangan-bencana)
 - [SK SOP TRC BPBD Lima Puluh Kota — pertemuan dengan pejabat Kecamatan/Nagari](https://bpbd.limapuluhkotakab.go.id/downloadppid/SK_SOP_TRC_BPBD_50_KOTA_ok.pdf)
+- [PetaBencana.id — dokumentasi GitHub](https://github.com/urbanriskmap/petabencana-docs)
+- [About Yayasan Peta Bencana (Disaster Map Foundation)](https://info.petabencana.id/ypb)
+- [Jakarta residents tweet flood conditions, disaster managers take notice — PDC](https://www.pdc.org/jakarta-residents-tweet/)
+- [Indonesia's AI-powered Peta Gotong Royong — Changemakr Asia](https://changemakr.asia/indonesias-ai-powered-peta-gotong-royong-transforms-traditional-mutual-aid-into-digital-disaster-response/)
+- [Peta Gotong Royong launch — Good News from Indonesia](https://www.goodnewsfromindonesia.id/2025/06/23/memadukan-ai-dan-filosofi-saling-bantu-saat-bencana-peta-bencana-luncurkan-platform-peta-gotong-royong)
+- [Qlue monitoring app — Jakarta Post](https://www.thejakartapost.com/life/2016/05/30/monitoring-app-qlue-helps-jakarta-improve-services-efficiency)
+- [Qlue expanded to 25 cities, national ambitions — GovInsider](https://govinsider.asia/intl-en/article/jakarta-governor-wants-complaints-app-to-go-national)
+- [Ushahidi — Wikipedia](https://en.wikipedia.org/wiki/Ushahidi)
+- [Sahana Software Foundation — Wikipedia](https://en.wikipedia.org/wiki/Sahana_Software_Foundation)
+- [Open-source-based disaster mitigation — VIVA (Sahana/BNPB)](https://www.viva.co.id/arsip/102676-open-source-based-disaster-mitigation-applied)
+- [Everbridge — Team Rubicon case study](https://www.casestudies.com/company/everbridge/case-study/how-team-rubicon-uses-everbridge-to-improve-first-response-security-and-emergency-response)
+- [Crisis Cleanup](https://technical.ly/civic-news/crisis-cleanup.md)
+- [InaRISK Personal — App Store](https://apps.apple.com/id/app/inarisk-personal/id1450122707)
+- [BNPB sosialisasikan aplikasi InaRISK](https://news.republika.co.id/berita/pl73xc313/bnpb-terus-sosialisasikan-aplikasi-inarisk)
+- [MAGMA Indonesia versi terbaru — ESDM](https://esdm.go.id/id/media-center/arsip-berita/magma-indonesia-versi-terbaru-diluncurkan-warga-bisa-cek-kerawanan-bencana-dari-lokasinya)
+- [Cek Gunung Api dan Kebencanaan, Download MAGMA Indonesia — NU Online (fitur Lapor Bencana)](https://nu.or.id/nasional/cek-gunung-api-dan-kebencanaan-download-aplikasi-magma-indonesia-TXCYW)
+- [BMKG luncurkan aplikasi berbasis iOS dan Android — bmkg.go.id](https://www.bmkg.go.id/berita/utama/bmkg-luncurkan-aplikasi-berbasis-ios-dan-android)
+- [Tiga fitur baru JAKI — Jakarta Siaga 112](https://smartcity.jakarta.go.id/en/blog/menengok-tiga-fitur-baru-di-aplikasi-jaki)
+- [2023: Indonesia launches first WhatsApp Humanitarian Chatbot — PetaBencana blog](https://blog.petabencana.id/?p=235)
+- [Android earthquake alerts expansion to 200+ regions — Google blog, Oct 2026](https://blog.google/products-and-platforms/platforms/android/android-earthquake-alerts-expansion-2026/)
+- [BMKG dorong implementasi cell broadcast dengan Komdigi — bmkg.go.id](https://www.bmkg.go.id/berita/utama/bmkg-dorong-implementasi-peringatan-dini-berbasis-dampak-melalui-ibf-expose-2026)
+- [Sistem peringatan dini tak efektif, cell broadcast rencana Kominfo — investortrust.id](https://investortrust.id/national/36007/sistem-peringatan-dini-bencana-di-ri-tak-efektif-begini-kata-kemenkominfo)
+- [Peringatan dini muncul di HP Telkomsel — detik inet](https://inet.detik.com/telecommunication/d-7572174/peringatan-dini-muncul-di-hp-telkomsel-pastikan-sampai-ke-pelanggan/amp)

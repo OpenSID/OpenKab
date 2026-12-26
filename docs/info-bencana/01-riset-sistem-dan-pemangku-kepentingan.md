@@ -65,12 +65,58 @@ Ini unit paling relevan untuk fitur notifikasi kita — tugasnya secara eksplisi
 - **Basarnas** — SAR, terhubung ke InaRISK.
 - Implikasi: info bencana di level kabupaten bukan domain tunggal BPBD — kemungkinan OpenKab perlu desain yang memperhitungkan BPBD sebagai pemilik utama alur notifikasi/dashboard, tapi data bisa disilangkan dengan instansi lain untuk validasi (mendukung rekomendasi Ombudsman soal "satu data").
 
-## 3. Pertanyaan terbuka untuk langkah berikutnya
+## 3. Alur pelaporan di tingkat desa: siapa melapor, siapa konsolidasi, siapa kirim ke kabupaten
+
+**Catatan metodologi**: Tidak ditemukan satu SOP/regulasi tunggal yang merinci alur ini end-to-end secara eksplisit dan bisa dibaca penuh. Tiga sumber primer yang paling relevan gagal diakses: Kepmen Desa PDTT No. 71/2021 (*Panduan Penanganan Bencana di Desa* — domain `jdih.kemendesa.go.id` menolak koneksi), Perbup Katingan No. 19/2020 tentang Satgas Kebencanaan Kelurahan dan Desa (berhasil diunduh tapi berupa **hasil pindai tanpa lapisan teks OCR**, tidak terbaca), dan SOP Menerima Informasi Bencana Kab. Sabu Raijua (akses ditolak, HTTP 403). Sintesis di bawah ini disusun dari sumber sekunder (berita, jurnal akademik, cuplikan mesin pencari) — **perlu divalidasi langsung ke BPBD/desa** sebelum dijadikan dasar desain final.
+
+### Pelaporan individu warga → siapa yang pertama menerima
+- **RT (Ketua RT)** adalah simpul pertama secara praktik — paling dekat dengan warga, biasanya menerima laporan lisan/telepon/grup WhatsApp RT-RW terlebih dahulu, sebelum informasi direkap naik ke RW lalu ke desa/kelurahan.
+- **Satlinmas (Satuan Perlindungan Masyarakat)** — dibentuk oleh Kepala Desa/Lurah melalui **Keputusan Kepala Desa**; salah satu tugas pokoknya adalah **membantu penanggulangan bencana alam**, termasuk pendataan, pelaporan, dan penanganan awal di lapangan. Contoh struktur (materi Satpol PP Karangasem): dipimpin Kepala Satlinmas, terbagi jadi regu penyelamatan & evakuasi, regu pengamanan, regu dapur umum.
+- **Satgas Destana** (untuk desa yang sudah berstatus Desa Tangguh Bencana) — anggotanya dilatih mengenai "alur pelaporan darurat" dan keterampilan penanganan gawat darurat dasar (PPGD), sebagai bagian dari peran respons darurat Destana (bukan hanya pelatihan/simulasi/pemetaan risiko).
+- **Babinsa (TNI)** dan **Bhabinkamtibmas (Polri)** — aparat keamanan tingkat desa yang juga kerap terlibat dalam respons bencana, tapi ada temuan (kasus banjir Jakarta Timur) bahwa pembagian peran dengan Satlinmas bisa tumpang tindih/membingungkan di lapangan — belum tentu merupakan jalur pelaporan resmi yang baku.
+
+### Konsolidasi di tingkat desa
+- Pola umum: **RT → RW → Desa/Kelurahan**, bertahap dan berjenjang ("RT merekap dan meneruskannya ke RW, lalu naik ke kelurahan atau desa, kecamatan, hingga tingkat yang lebih tinggi").
+- Secara kelembagaan, **Satlinmas/Satgas Destana** — yang berada di bawah otoritas Kepala Desa — tampaknya menjadi titik konsolidasi data/laporan lapangan sebelum diteruskan.
+- Contoh praktik lapangan (laporan harian Pusdalops BNPB, kasus Pegunungan Bintang): "Pendataan (Asesmen Awal) Oleh Aparat wilayah terdampak" dilakukan oleh **aparat kampung/desa** terlebih dahulu, baru kemudian BPBD kabupaten berkoordinasi.
+
+### Siapa yang paling mungkin mengirim laporan ke kabupaten
+- **Kepala Desa** tampak sebagai pihak yang secara de facto bertindak sebagai pelapor awal/penanggung jawab administratif ke level kecamatan (Camat) — konsisten dengan posisinya sebagai "pejabat pemerintah desa yang mempunyai wewenang, tugas, dan kewajiban menyelenggarakan rumah tangga desanya."
+- **Camat** muncul berulang kali sebagai simpul koordinasi praktis (contoh: BPBD turun ke lokasi bersama Camat, Kapolsek, Danramil) — tapi **belum terkonfirmasi dari regulasi** apakah laporan desa **wajib** melalui Camat lebih dulu, atau bisa langsung ke BPBD kabupaten/Pusdalops-PB.
+- **BPBD Kabupaten/Kota** secara formal berstatus **"Produsen Data"** bencana daerah (istilah dari juklak standar data BNPB) — artinya BPBD kabupaten adalah pemilik/pengolah resmi data kejadian bencana di wilayahnya, sumber datanya bisa dari desa, kecamatan, instansi lain, maupun verifikasi lapangan sendiri.
+- Contoh pola operasional di posko (dari cuplikan SOP kabupaten lain, belum terverifikasi penuh): petugas posko menerima laporan lisan/telepon, mencatatnya, lalu membuat laporan resmi yang ditujukan kepada **Kalak BPBD** — menunjukkan bahwa secara teknis, siapa pun bisa jadi pelapor awal (termasuk langsung dari desa), tapi tetap melalui proses pencatatan & verifikasi posko sebelum jadi laporan resmi.
+
+### Implikasi untuk desain alur OpenSID → OpenKab
+1. **Siapa di desa yang "posting" dari OpenSID** kemungkinan paling realistis adalah **operator desa/Kepala Desa/Sekdes** (pengguna OpenSID yang sudah ada), bukan warga individu langsung — warga melapor secara informal ke RT/Satlinmas/Satgas dulu, baru pihak yang berwenang di desa (dengan akses OpenSID) yang memasukkan laporan terverifikasi.
+2. Perlu didesain apakah laporan desa **langsung** ke BPBD kabupaten (melewati kecamatan secara digital, meski Camat tetap dapat dilibatkan/di-cc secara informasi) — ini konsisten dengan temuan Ombudsman yang justru ingin memotong hambatan birokrasi berjenjang yang memperlambat respons.
+3. Penerima notifikasi paling tepat secara organisasi tetap **Pusdalops-PB** (lihat bagian 2) sebagai "posko" yang mencatat & meneruskan ke Kalak BPBD — bukan Kalak BPBD langsung.
+4. **Gap yang masih harus divalidasi langsung ke lapangan/BPBD**: apakah ada kewajiban format baku (mis. mengikuti Perka BNPB 8/2011 tentang Standardisasi Data Kebencanaan), berapa lama batas waktu pelaporan dianggap "tepat waktu", dan apakah Camat punya hak veto/validasi sebelum data desa dianggap sah di level kabupaten.
+
+## 4. Instansi kabupaten lain yang juga membutuhkan informasi (selain BPBD/Pusdalops-PB)
+
+Respons bencana di tingkat kabupaten berjalan lewat **Pos Komando Penanganan Darurat Bencana (Posko PDB)** multi-instansi, bukan BPBD sendirian (dasar: Perka BNPB No. 14/2010 tentang Pedoman Pembentukan Pos Komando Tanggap Darurat Bencana, direvisi lewat Peraturan BNPB No. 1777/2016). Komposisi persis bervariasi per Perbup/SK kabupaten — tidak ditemukan satu daftar keanggotaan standar nasional — tapi inti yang konsisten muncul di beberapa contoh daerah (Bengkayang, Jawa Tengah, Pontianak):
+
+- **Dinas Sosial (Dinsos)** — pemilik data korban (tervalidasi *by name by address*), mengoordinasikan **Tagana** (Taruna Siaga Bencana — secara struktural di bawah Kementerian Sosial, tapi pembinaan harian dilakukan Dinsos kabupaten/kota) untuk penyaluran bantuan, dapur umum, dan logistik.
+- **Dinas Kesehatan** — data korban luka/medis, penempatan pos kesehatan, risiko kesehatan pascabencana (mis. wabah, air bersih).
+- **Dinas PU/PUPR (Pekerjaan Umum dan Penataan Ruang)** — asesmen kerusakan infrastruktur, status akses jalan/jembatan. **Ini persis titik di mana Ombudsman menemukan data PU dan BPBD tidak sinkron** soal status "terisolasi" saat banjir Sumbar — argumen kuat untuk satu sumber data bersama, bukan pelaporan paralel.
+- **Satpol PP** — ketertiban umum/penegakan evakuasi; juga membina Satlinmas secara administratif di level kabupaten.
+- **Dinas Kominfo** — muncul sebagai anggota Posko di contoh struktur Bengkayang; kemungkinan bertanggung jawab atas komunikasi publik/rilis pers — relevan jika dashboard OpenKab juga ditujukan untuk informasi publik, bukan hanya internal instansi.
+- **Kodim (TNI)** dan **Polres (Polri)** — keamanan, personel evakuasi/SAR; konsisten muncul di hampir semua contoh Posko.
+- **PMI (Palang Merah Indonesia)** — bukan OPD pemerintah, tapi hampir selalu anggota Posko; evakuasi dan bantuan medis/darah.
+- **Sekda/Bupati** — bukan "konsumen informasi" biasa, melainkan otoritas keputusan: **Bupati menetapkan status darurat bencana** (siaga darurat/tanggap darurat/transisi pemulihan) berdasarkan rekomendasi BPBD dan hasil kaji cepat, serta dapat menunjuk Komandan Penanganan Darurat atas usul Kepala BPBD.
+- **Utilitas (PLN, PDAM)** — muncul di contoh lapangan (BPBD bersama Camat, Kapolsek, Danramil, PLN UP3 di Pinrang) sebagai partisipan praktis Posko untuk pemulihan listrik/air, meski belum terkonfirmasi sebagai anggota tetap secara hukum di semua daerah.
+
+**Implikasi untuk desain**: dashboard/alur notifikasi OpenKab sebaiknya tidak dirancang BPBD-sentris saja. Agar benar-benar menjawab keluhan Ombudsman soal "satu data kebencanaan", laporan desa yang sama kemungkinan perlu terlihat juga oleh **Dinas Sosial** (untuk keputusan bantuan) dan **Dinas PU** (untuk status akses) — minimal, selain diteruskan ke Pusdalops-PB. Perlu didesain model akses/visibilitas lintas OPD (mis. peran "pembaca" lintas dinas di OpenKab), bukan satu saluran notifikasi tunggal ke BPBD.
+
+## 5. Pertanyaan terbuka untuk langkah berikutnya
 1. Apakah BPBD kabupaten/kota sasaran (mis. Agam, Pasaman Barat, Tanah Datar) sudah punya sistem (seperti SILANA) yang perlu diintegrasikan, atau kosong sama sekali?
-2. Siapa persisnya penanggung jawab di desa yang akan memposting dari OpenSID — Kepala Desa, Sekdes, operator OpenSID, atau Satgas Destana?
+2. Siapa persisnya penanggung jawab di desa yang akan memposting dari OpenSID — dugaan sementara **operator desa/Kepala Desa/Sekdes** yang memverifikasi laporan informal dari RT/Satlinmas/Satgas Destana (lihat bagian 3), tapi belum terkonfirmasi ke regulasi/praktik lapangan langsung.
 3. Channel notifikasi apa yang realistis untuk Pusdalops-PB — WhatsApp/SMS gateway, email, atau dashboard yang mereka pantau aktif 24 jam?
 4. Apakah ada kewajiban regulasi (mis. turunan Permendagri 18/2025 atau Peraturan BNPB Dana Bersama) yang mengharuskan format/standar data tertentu agar laporan desa "sah" secara administratif untuk pencairan bantuan?
 5. Perlu konfirmasi langsung ke BPBD Sumbar/kabupaten terkait, karena sebagian besar temuan di atas berasal dari skripsi/jurnal akademik (SILANA, SI-GABAN, app Marapi), bukan dokumentasi resmi BPBD yang menyatakan sistem itu benar-benar dipakai operasional saat ini.
+6. Tiga sumber primer tentang alur pelaporan desa gagal diakses (lihat catatan metodologi bagian 3): Kepmen Desa PDTT No. 71/2021, Perbup Katingan No. 19/2020, SOP Sabu Raijua. Perlu diperoleh ulang (mis. salinan OCR, portal JDIH alternatif, atau unggahan manual) untuk memvalidasi apakah Kepala Desa memang wajib jadi pelapor resmi, atau apakah Camat punya peran wajib sebagai perantara.
+7. Apakah ada format standar laporan bencana nasional (Perka BNPB No. 8 Tahun 2011 tentang Standardisasi Data Kebencanaan) yang perlu diikuti struktur datanya agar laporan OpenSID kompatibel dengan ekspektasi BPBD/DIBI.
+8. Perlu konfirmasi langsung ke kabupaten sasaran: siapa saja anggota Posko PDB setempat (lihat bagian 4) secara pasti — komposisinya ditetapkan per Perbup/SK kabupaten, belum ditemukan daftar standar nasional — dan apakah Dinas Sosial/Dinas PU memang perlu akses langsung ke laporan OpenKab, atau cukup diteruskan manual oleh Pusdalops-PB.
 
 ## Sumber
 - [BNPB perkuat kesiapsiagaan jelang Lebaran 2026 — InaRISK terintegrasi BMKG/Basarnas/CCTV](https://www.metrotvnews.com/read/kewCjlYE-bnpb-perkuat-kesiapsiagaan-bencana-jelang-lebaran-2026)
@@ -80,8 +126,22 @@ Ini unit paling relevan untuk fitur notifikasi kita — tugasnya secara eksplisi
 - [Banjir bandang terjang Padang tanpa peringatan — sirene tak berbunyi](https://www.metrotvnews.com/play/b2lCXBVp-banjir-bandang-terjang-padang-tanpa-peringatan)
 - [Ombudsman RI: rekomendasi satu data kebencanaan konsisten & terverifikasi](https://ombudsman.go.id/news/download/pwkmedia--ori-saran-penetapan-satu-data-kebencanaan-konsisten-dan-terverifikasi)
 - [Ombudsman RI soroti ketidaksinkronan informasi & lambatnya pemulihan layanan dasar](https://ombudsman.go.id/news/r/ombudsman-ri-soroti-ketidaksinkronan-informasi-dan-lambatnya-pemulihan-layanan-dasar-dalam-respons-bencana)
+- [Satlinmas dibentuk Kepala Desa, tugas bantu penanggulangan bencana — materi PKP IV POLPP Karangasem](https://satpolpp.karangasemkab.go.id/wp-content/uploads/2024/07/Materi-PKP-IV-POLPP.pdf)
+- [Peran Linmas dalam tanggap bencana — infopublik.id](https://infopublik.id/kategori/nusantara/996490/jadi-garda-terdepan-ketertiban-desa-anggota-linmas-dibekali-mitigasi-bencana-dan-keamanan)
+- [Pengukuhan Satgas Destana Jember — pelatihan alur pelaporan darurat & PPGD](https://pojoksatu.id/jatim/tak-sekadar-seremoni-pengukuhan-anggota-destana-zona-1-di-gumukmas-jember-digembleng-praktik-ppgd-dan-pelaporan-darurat)
+- [Peran Babinsa dalam penanganan banjir Jakarta Timur — tumpang tindih peran](https://scitepress.org/PublishedPapers/2019/100347/pdf/index.html)
+- [Juklak Standar Data Kejadian dan Dampak Bencana — BPBD kabupaten/kota sebagai Produsen Data](https://indonesia.unfpa.org/sites/default/files/pub-pdf/juklak_standar_data_kejadian_dan_dampak_bencana.pdf)
+- [Laporan Harian Pusdalops BNPB — contoh asesmen awal oleh aparat kampung/desa](https://pusdalops.bnpb.go.id/wp-content/uploads/2024/05/Laporan-Harian-PUSDALOPS-01052024.docx.pdf)
+- [Kepmen Desa PDTT No. 71 Tahun 2021 tentang Panduan Penanganan Bencana di Desa (sumber gagal diakses, dicatat untuk ditelusuri ulang)](https://jdih.kemendesa.go.id/public/documents//8d2ea3b3-8a46-4ce6-8142-4cce1ff59d54Kepmen_No_71_Tahun_2021_Panduan_Penanganan_Bencana_di_Desa.pdf)
+- [Perbup Katingan No. 19 Tahun 2020 — Satgas Kebencanaan Kelurahan dan Desa (PDF hasil pindai tanpa OCR, belum terbaca)](https://peraturan.bpk.go.id/Download/182498/Perbup%20Katingan%20No.19%20Tahun%202020%20ttg%20Petunjuk%20Teknis%20Pelaksanaan%20Pengelolaan%20Operasional%20Satuan%20Tugas%20Kebencanaan%20Kelurahan%20dan%20Desa%20Di%20Kab.%20Katingan.pdf)
 - [Peraturan BNPB No. 7 Tahun 2025 — Desa dan Kelurahan Tangguh Bencana](https://peraturan.bpk.go.id/Details/349149/peraturan-bnpb-no-7-tahun-2025)
 - [Permendagri No. 18 Tahun 2025](https://peraturan.bpk.go.id/Download/403881/Permendagri%20No.%2018%20Tahun%202025.pdf)
 - [Contoh struktur Pusdalops-PB — Perbup Kutai Kartanegara](https://ppid.kukarkab.go.id/download/berkala/3575)
+- [Bengkayang BPBD Posko decision letter — heading, keanggotaan belum terbaca penuh dari cuplikan](https://ppid.kemendagri.go.id/storage/dokumen/J640OdY3n5aTEOL6l8gIC2hrq5YGxFj1cuPmmkKq.pdf)
+- [Peraturan BNPB No. 1777/2016 — revisi pedoman Pos Komando Tanggap Darurat Bencana](https://peraturan.go.id/files/bn1777-2016.pdf)
+- [BPBD Pontianak — struktur Posko PDB, Pos Lapangan, Pos Pendukung, Pos Pendamping](https://bpbd.pontianak.go.id/storage/documents/July2023/ykTGBF9iG9lUNiAKZJNk.pdf)
+- [Mekanisme Penetapan Status Keadaan Darurat Bencana — BPK Yogyakarta](https://yogyakarta.bpk.go.id/wp-content/uploads/2025/01/1.-Mekanisme-Penetapan-Status-Keadaan-Darurat-Bencana_Net.pdf)
+- [Kedudukan Tagana di bawah Kemensos, pembinaan oleh Dinsos daerah](https://www.peraturan.go.id/files/bn1220-2012.pdf)
+- [Pedoman Manajemen Logistik Tagana Dinas Sosial Kab. Bantul](https://sosial.bantulkab.go.id/storage/sosial/menu/221/Pedoman-Manajemen-Logistik-dan-Peralatan-Penanggulangan-Bencana-Tagana-Dinas-Sosial-Kabupaten-Bantul.pdf)
 - [PP 21 Tahun 2008 tentang Penyelenggaraan Penanggulangan Bencana — BPBD sebagai badan pemerintah daerah](https://jdih.esdm.go.id/storage/document/PP%2021%202008.pdf)
 - [Perbup Barito Utara No. 40 Tahun 2022 — BPBD sebagai Perangkat Daerah, bertanggung jawab kepada Bupati](https://peraturan.bpk.go.id/Download/224400/Perbup%20Barito%20Utara%20No.40%20Tahun%202022%20ttg%20Kedudukan,%20Susunan%20Organisasi,%20Tugas%20dan%20Fungsi%20serta%20Tata%20Kerja%20Badan%20Penanggulangan%20Bencana%20Daerah.pdf)

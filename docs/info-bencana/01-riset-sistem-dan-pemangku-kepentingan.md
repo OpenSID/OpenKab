@@ -5,6 +5,7 @@
 **Konteks**: Banjir Sumatera Barat — desa mengeluhkan BPBD/instansi daerah tidak menerima informasi kejadian secara tepat waktu dan akurat, sehingga bantuan terlambat/tidak efektif.
 
 **Diagram**: [Alur Informasi Bencana: Desa → Kecamatan → Kabupaten](https://claude.ai/artifact/2kvPrrHepuxomT5iDSk95N) — infografik pemangku kepentingan (tanpa aplikasi/sistem spesifik), memvisualkan bagian 2–7 di bawah.
+**Diagram (varian)**: [Alur Informasi Bencana + Sistem Pendukung](https://claude.ai/artifact/LwqNUENXy5jSDiAjMxhnaR) — diagram yang sama ditambah lapisan sistem/aplikasi yang diketahui dipakai di tiap titik, dan titik yang belum punya sistem digital terkonfirmasi (celah untuk OpenSID/OpenKab).
 
 ## Ringkasan tingkat tinggi: dua alur yang berpotensi saling melengkapi
 

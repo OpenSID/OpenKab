@@ -108,7 +108,22 @@ Respons bencana di tingkat kabupaten berjalan lewat **Pos Komando Penanganan Dar
 
 **Implikasi untuk desain**: dashboard/alur notifikasi OpenKab sebaiknya tidak dirancang BPBD-sentris saja. Agar benar-benar menjawab keluhan Ombudsman soal "satu data kebencanaan", laporan desa yang sama kemungkinan perlu terlihat juga oleh **Dinas Sosial** (untuk keputusan bantuan) dan **Dinas PU** (untuk status akses) — minimal, selain diteruskan ke Pusdalops-PB. Perlu didesain model akses/visibilitas lintas OPD (mis. peran "pembaca" lintas dinas di OpenKab), bukan satu saluran notifikasi tunggal ke BPBD.
 
-## 5. Pertanyaan terbuka untuk langkah berikutnya
+## 5. Peran kecamatan dalam alur informasi bencana
+
+Camat **bukan sekadar simpul relay** — punya kewenangan formal, meski terbatas pada koordinasi/informasi, bukan keputusan.
+
+- **Camat** — tugasnya diatur lewat **SPM (Standar Pelayanan Minimal) sub-urusan Bencana** dan program Kemendagri **Kencana (Kecamatan Tangguh Bencana)** — mirip Destana tapi di level kecamatan. Tugas eksplisit: komunikasi & penyediaan informasi/edukasi bagi warga, perencanaan penanggulangan bencana, pelatihan/mitigasi, dan gladi kesiapsiagaan. Ada pembagian peran & kewenangan yang diatur secara eksplisit antara **BPBD dan Kecamatan** — artinya kecamatan tidak dimaksudkan untuk dilewati begitu saja.
+- **Keterbatasan penting**: kajian Bappenas menemukan forum koordinasi tingkat kecamatan umumnya **hanya sebatas pertukaran informasi**, tanpa kewenangan mengambil keputusan untuk tindakan kolektif. Jadi menginformasikan Camat penting untuk kesadaran situasi, tapi kemungkinan tidak bisa menggantikan laporan yang juga sampai ke BPBD/Pusdalops-PB untuk keputusan respons.
+- **Kasi Trantib Kecamatan** (Kepala Seksi Ketentraman dan Ketertiban) — disebut eksplisit sebagai salah satu unsur lintas sektor yang dilibatkan dalam peningkatan kapasitas **Tim Reaksi Cepat (TRC)** bersama TNI, Polri, OPD, dan PMI (contoh BPBD Batang) — tampaknya inilah pejabat kecamatan yang terlibat di sisi operasional/lapangan, berbeda dari peran perencanaan/koordinasi Camat.
+- **Koramil (TNI)** — padanan Kodim di level kecamatan. Studi kasus Kodim 0613/Ciamis menyebut penggelaran penuh Koramil dan Babinsa hingga ke pelosok desa berfungsi sebagai "mata dan telinga" pengambil keputusan — kemungkinan jadi kanal informasi informal yang paralel dan sering lebih cepat dibanding jalur resmi Kepala Desa → Camat.
+- **Polsek (Polri)** — padanan Polres di level kecamatan; muncul mendampingi Koramil dalam koordinasi lapangan, tapi tidak ditemukan sumber yang merinci tugas pelaporan bencana secara spesifik di luar dukungan keamanan/evakuasi umum.
+- **Puskesmas** — titik layanan dasar pemerintah di level kecamatan; perannya dalam pelaporan bencana secara spesifik **belum terkonfirmasi dari sumber** — ini inferensi masuk akal (karena menangani data korban/medis), bukan temuan langsung.
+- **TRC (Tim Reaksi Cepat)** — perlu dicatat meski ini sebenarnya aset BPBD kabupaten (bukan badan tetap kecamatan): tiga tugasnya adalah (a) pengkajian cepat situasi & kebutuhan darurat, (b) bantuan penanganan awal kedaruratan, dan (c) **pelaporan dan penyampaian informasi**. Satu SOP (BPBD Lima Puluh Kota) mencantumkan "pertemuan dengan pejabat Kecamatan/Nagari di daerah bencana" sebagai bagian proses lapangan TRC — artinya kantor Camat terlibat langsung secara operasional saat TRC turun, bukan hanya diberi tahu belakangan.
+- **Sekcam** — tidak ditemukan sumber yang mengonfirmasi peran spesifik dalam penanggulangan bencana; kemungkinan besar hanya dukungan administratif ke Camat.
+
+**Implikasi untuk desain**: kecamatan sebaiknya diberi tahu **secara paralel** dengan BPBD/Pusdalops-PB, bukan sebagai perantara wajib yang harus dilewati — konsisten dengan temuan di bagian 3 bahwa laporan desa idealnya tidak terhambat menunggu persetujuan Camat sebelum sampai ke BPBD. Camat tetap perlu visibilitas (untuk SPM & koordinasi kecamatan), dan Kasi Trantib kemungkinan jadi titik kontak operasional kecamatan yang relevan untuk TRC/respons lapangan.
+
+## 6. Pertanyaan terbuka untuk langkah berikutnya
 1. Apakah BPBD kabupaten/kota sasaran (mis. Agam, Pasaman Barat, Tanah Datar) sudah punya sistem (seperti SILANA) yang perlu diintegrasikan, atau kosong sama sekali?
 2. Siapa persisnya penanggung jawab di desa yang akan memposting dari OpenSID — dugaan sementara **operator desa/Kepala Desa/Sekdes** yang memverifikasi laporan informal dari RT/Satlinmas/Satgas Destana (lihat bagian 3), tapi belum terkonfirmasi ke regulasi/praktik lapangan langsung.
 3. Channel notifikasi apa yang realistis untuk Pusdalops-PB — WhatsApp/SMS gateway, email, atau dashboard yang mereka pantau aktif 24 jam?
@@ -117,6 +132,7 @@ Respons bencana di tingkat kabupaten berjalan lewat **Pos Komando Penanganan Dar
 6. Tiga sumber primer tentang alur pelaporan desa gagal diakses (lihat catatan metodologi bagian 3): Kepmen Desa PDTT No. 71/2021, Perbup Katingan No. 19/2020, SOP Sabu Raijua. Perlu diperoleh ulang (mis. salinan OCR, portal JDIH alternatif, atau unggahan manual) untuk memvalidasi apakah Kepala Desa memang wajib jadi pelapor resmi, atau apakah Camat punya peran wajib sebagai perantara.
 7. Apakah ada format standar laporan bencana nasional (Perka BNPB No. 8 Tahun 2011 tentang Standardisasi Data Kebencanaan) yang perlu diikuti struktur datanya agar laporan OpenSID kompatibel dengan ekspektasi BPBD/DIBI.
 8. Perlu konfirmasi langsung ke kabupaten sasaran: siapa saja anggota Posko PDB setempat (lihat bagian 4) secara pasti — komposisinya ditetapkan per Perbup/SK kabupaten, belum ditemukan daftar standar nasional — dan apakah Dinas Sosial/Dinas PU memang perlu akses langsung ke laporan OpenKab, atau cukup diteruskan manual oleh Pusdalops-PB.
+9. Apakah kecamatan sasaran sudah menjalankan program **Kencana (Kecamatan Tangguh Bencana)** — jika ya, siapa di kecamatan itu yang jadi kontak person untuk SPM sub-urusan Bencana, dan apakah Kasi Trantib memang unit yang tepat untuk notifikasi operasional (bukan Camat langsung).
 
 ## Sumber
 - [BNPB perkuat kesiapsiagaan jelang Lebaran 2026 — InaRISK terintegrasi BMKG/Basarnas/CCTV](https://www.metrotvnews.com/read/kewCjlYE-bnpb-perkuat-kesiapsiagaan-bencana-jelang-lebaran-2026)
@@ -145,3 +161,11 @@ Respons bencana di tingkat kabupaten berjalan lewat **Pos Komando Penanganan Dar
 - [Pedoman Manajemen Logistik Tagana Dinas Sosial Kab. Bantul](https://sosial.bantulkab.go.id/storage/sosial/menu/221/Pedoman-Manajemen-Logistik-dan-Peralatan-Penanggulangan-Bencana-Tagana-Dinas-Sosial-Kabupaten-Bantul.pdf)
 - [PP 21 Tahun 2008 tentang Penyelenggaraan Penanggulangan Bencana — BPBD sebagai badan pemerintah daerah](https://jdih.esdm.go.id/storage/document/PP%2021%202008.pdf)
 - [Perbup Barito Utara No. 40 Tahun 2022 — BPBD sebagai Perangkat Daerah, bertanggung jawab kepada Bupati](https://peraturan.bpk.go.id/Download/224400/Perbup%20Barito%20Utara%20No.40%20Tahun%202022%20ttg%20Kedudukan,%20Susunan%20Organisasi,%20Tugas%20dan%20Fungsi%20serta%20Tata%20Kerja%20Badan%20Penanggulangan%20Bencana%20Daerah.pdf)
+- [Sinergi Program Kencana, Kecamatan Tangguh Bencana Berbasis Komunitas](https://kemenkopmk.go.id/node/4161)
+- [Coordination Function of the Camat in Disaster Management, Sinjai](https://ojs.unm.ac.id/UDR/article/view/32145/0)
+- [The Role of Subdistrict Head (Camat) in Earthquake Disaster Management — Garut](https://jurnal.unpad.ac.id/cosmogov/article/view/59863)
+- [Bimtek Kecamatan Tangguh Bencana — Ditjen Bina Adwil perkuat peran camat](https://infopublik.id/kategori/nasional-politik-hukum/873424/bimtek-kecamatan-tangguh-bencana-ditjen-bina-adwil-perkuat-peran-camat)
+- [Bappenas Sikompak — forum koordinasi kecamatan hanya pertukaran informasi](https://sikompak.bappenas.go.id/storage/app/uploads/public/624/f6f/eba/624f6febab857027006361.pdf)
+- [Perbup Bintan No. 81/2022 — tugas TRC: kaji cepat, bantuan awal, pelaporan](https://peraturan.bpk.go.id/Download/306308/Perbup%20Bintan%20No%2081%20Tahun%202022.pdf)
+- [BPBD Batang — peningkatan kapasitas TRC melibatkan Kasi Trantib Kecamatan, TNI, Polri, PMI](https://infopublik.id/kategori/nusantara/986100/bpbd-batang-gelar-peningkatan-kapasitas-tim-reaksi-cepat-penanggulangan-bencana)
+- [SK SOP TRC BPBD Lima Puluh Kota — pertemuan dengan pejabat Kecamatan/Nagari](https://bpbd.limapuluhkotakab.go.id/downloadppid/SK_SOP_TRC_BPBD_50_KOTA_ok.pdf)

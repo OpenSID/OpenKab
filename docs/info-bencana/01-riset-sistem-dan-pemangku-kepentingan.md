@@ -4,6 +4,18 @@
 **Status**: Draft investigasi awal (pra-spec)
 **Konteks**: Banjir Sumatera Barat — desa mengeluhkan BPBD/instansi daerah tidak menerima informasi kejadian secara tepat waktu dan akurat, sehingga bantuan terlambat/tidak efektif.
 
+## Ringkasan tingkat tinggi: dua alur yang berpotensi saling melengkapi
+
+Dari seluruh riset di bawah, informasi bencana di Indonesia pada dasarnya mengalir lewat **dua jalur yang berbeda karakter**, yang berpotensi saling berinteraksi dan melengkapi, bukan dua hal yang terpisah total:
+
+1. **Alur institusional formal** — Desa (Kepala Desa/Sekdes, titik sentuh OpenSID kita) → dikonsolidasi lewat RT/RW/Satlinmas/Satgas Destana (bagian 3) → secara paralel ke Camat/Kasi Trantib di kecamatan (bagian 5) dan BPBD/Pusdalops-PB di kabupaten (bagian 2) → diteruskan ke OPD lain (Dinas Sosial, Dinas PU, PMI, dll.) lewat Posko PDB (bagian 4) → sampai ke Bupati untuk penetapan status darurat & keputusan bantuan resmi. Alur ini membawa **legitimasi administratif** — inilah yang terkait pencairan bantuan dan status resmi — tapi juga titik yang menurut Ombudsman RI justru sering gagal: lambat, berjenjang, dan rawan data antarinstansi yang tidak sinkron.
+
+2. **Alur bersumber warga langsung (citizen-sourced)** — warga melapor langsung lewat media sosial/chat (PetaBencana.id/BencanaBot) atau fitur crowdsourcing aplikasi pemerintah (MAGMA "Lapor Bencana", InfoBMKG) → diverifikasi bot/admin → dipetakan nyaris real-time (bagian 6 & 7). Alur ini **lebih cepat dan lebih granular**, tapi tidak otomatis punya akuntabilitas institusional dengan sendirinya.
+
+**Titik temu yang sudah terbukti**: PetaBencana.id membuktikan kedua alur ini **bisa bertemu** — data crowdsourced-nya mengalir masuk ke InAWARE, sistem yang benar-benar dipakai BNPB/BPBD secara operasional (bagian 6). Artinya data warga langsung, begitu melewati proses verifikasi yang tepat, bisa memperoleh status institusional di sisi pemerintah.
+
+**Implikasi untuk pertanyaan desain OpenSID → OpenKab**: ini mempertajam pilihan yang perlu diambil — apakah kita membangun **jalur institusional ketiga yang terpisah** (desa-institusional → BPBD, berjalan paralel tapi tidak bersinggungan dengan alur warga), atau sengaja mendesain OpenKab untuk **merekonsiliasi keduanya** — mis. menjadikan laporan desa yang terverifikasi sebagai pembanding/validasi atas sinyal warga/medsos, persis seperti yang diminta rekomendasi "satu data kebencanaan" Ombudsman (bagian 1). Opsi pertama lebih sederhana untuk dicakup; opsi kedua langsung menjawab keluhan asal masalah ini, tapi berarti OpenKab juga perlu menyerap/merujuk data dari alur warga, bukan hanya mendorong laporannya sendiri ke luar.
+
 ## 1. Sistem/aplikasi yang sudah ada
 
 ### Nasional (BNPB)

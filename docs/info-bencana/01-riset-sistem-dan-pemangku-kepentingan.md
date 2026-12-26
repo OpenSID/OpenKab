@@ -4,6 +4,8 @@
 **Status**: Draft investigasi awal (pra-spec)
 **Konteks**: Banjir Sumatera Barat — desa mengeluhkan BPBD/instansi daerah tidak menerima informasi kejadian secara tepat waktu dan akurat, sehingga bantuan terlambat/tidak efektif.
 
+**Diagram**: [Alur Informasi Bencana: Desa → Kecamatan → Kabupaten](https://claude.ai/artifact/2kvPrrHepuxomT5iDSk95N) — infografik pemangku kepentingan (tanpa aplikasi/sistem spesifik), memvisualkan bagian 2–7 di bawah.
+
 ## Ringkasan tingkat tinggi: dua alur yang berpotensi saling melengkapi
 
 Dari seluruh riset di bawah, informasi bencana di Indonesia pada dasarnya mengalir lewat **dua jalur yang berbeda karakter**, yang berpotensi saling berinteraksi dan melengkapi, bukan dua hal yang terpisah total:

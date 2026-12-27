@@ -4,13 +4,15 @@
 **Status**: Draft desain awal (pra-spec) — hasil diskusi pendekatan tingkat tinggi
 **Konteks**: Lanjutan dari riset pemangku kepentingan ([01-riset-sistem-dan-pemangku-kepentingan.md](01-riset-sistem-dan-pemangku-kepentingan.md)). Dokumen ini fokus pada **bagaimana** sistem-sistem yang ada/direncanakan bisa saling terhubung untuk mendukung alur informasi bencana, bukan riset pemangku kepentingan itu sendiri.
 
+**Diagram**: [Arsitektur Sistem & Integrasi: Alur Informasi Bencana](https://claude.ai/artifact/4cc6FDC5VzVufUcbH5Vhmk) — skema arsitektur internal (bagian 1–3) dan opsi integrasi sistem eksternal (bagian 6).
+
 ## 1. Lanskap sistem
 
 Topologi yang jadi dasar desain ini (dikonfirmasi langsung oleh pemilik produk, bukan hasil riset eksternal):
 
 | Level | Sistem | Peran |
 |---|---|---|
-| Desa | **OpenSID** | Aplikasi web admin desa (sudah ada) |
+| Desa | **OpenSID** | Aplikasi web desa (sudah ada) — bisa dipakai untuk administrasi **maupun** pelaporan warga langsung; warga tidak harus lewat LayananDesa |
 | Desa | **LayananDesa** (mobile) | Aplikasi untuk **warga** — termasuk pelaporan kejadian |
 | Desa | **KelolaDesa** (mobile) | Aplikasi untuk **perangkat desa** — verifikasi & konsolidasi laporan |
 | Desa → semua di atas | **database gabungan** | Database multi-tenant bersama, **satu instance per kabupaten**, dibaca/ditulis oleh OpenSID + LayananDesa + KelolaDesa |

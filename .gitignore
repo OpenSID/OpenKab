@@ -38,6 +38,7 @@ tests/Browser/.session_state.json
 graphify-out
 docs/*
 !docs/info-bencana/
+/dokumentasi-lokal/
 specs/
 .opencode/
 .gemini/

@@ -52,5 +52,10 @@
     "workerDirectory": [
       "public"
     ]
+  },
+  "overrides": {
+    "moment": "^2.31.0",
+    "terser": "^5.51.3",
+    "semver": "^6.3.2"
   }
 }

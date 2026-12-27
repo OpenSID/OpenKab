@@ -59,8 +59,50 @@ Ini yang perlu dijawab sebelum desain bisa cukup matang untuk masuk ke `/speckit
 ## 5. Hal yang sengaja belum didesain di tahap ini
 
 - Skema field lengkap untuk entitas Laporan Bencana (field apa saja yang ditangkap dari warga vs. yang ditambahkan perangkat desa saat verifikasi) — menunggu jawaban pertanyaan #1 dan #3 di atas.
-- Integrasi dengan jalur citizen-sourced eksternal (PetaBencana.id/BencanaBot dkk — riset bagian 6 & 7). Ini pertanyaan desain terpisah: apakah OpenKab/database gabungan sebaiknya juga menyerap sinyal dari jalur warga-langsung itu, atau cukup fokus ke jalur institusional OpenSID-ekosistem dulu untuk v1.
 - Spesifikasi API kontrak (request/response shape) untuk `LaporanBencanaApiService` — menunggu skema di database gabungan disepakati oleh pemilik repo tersebut.
+
+Strategi integrasi dengan sistem eksternal (termasuk jalur citizen-sourced seperti PetaBencana.id) kini dibahas di bagian 6.
+
+## 6. Strategi integrasi dengan sistem eksternal
+
+Per pemangku kepentingan/level, ini pemetaan target integrasi berdasarkan riset lanjutan (bukan lagi "sistem apa yang ada", tapi "apakah ada jalur integrasi yang bisa dipakai"):
+
+| Level | Target integrasi | Status akses |
+|---|---|---|
+| Desa (OpenSID/KelolaDesa/LayananDesa) | PetaBencana.id (Open API + Authenticated API) | **Dokumentasi API publik ada** (`docs.petabencana.id`), proses onboarding pemda/desa belum terkonfirmasi |
+| Desa (OpenSID/KelolaDesa/LayananDesa) | MAGMA Indonesia ("Lapor Bencana"), InfoBMKG (crowdsourcing) | Tidak ada API/dokumentasi developer publik ditemukan — perlu pendekatan institusional ke BNPB/BMKG |
+| Koramil/Polsek | Binmas Online Sistem (BOS, Polri, nasional); sistem Babinsa lokal (mis. Si-Gasim Kowil Purworejo) | Fragmentasi tinggi, tidak ada API publik — bukan target integrasi teknis jangka pendek |
+| Kecamatan (OpenDK) | Aplikasi PATEN & turunannya | Dicek khusus — seluruhnya berfokus layanan administratif (KTP, izin usaha, surat-menyurat), **tidak ada modul kebencanaan** |
+| Kabupaten (OpenKab) | InAWARE (BNPB/PDC) | Permintaan akses manual lewat `inaware.bnpb.go.id` ("Permintaan Akses"); BPBD kabupaten/kota sudah jadi basis pengguna terkonfirmasi |
+| Kabupaten (OpenKab) | DIBI (BNPB) | Hanya API katalog **read-only** (CKAN, `data.bnpb.go.id/api/3/action/`) — tidak ada bukti jalur pemda menulis data otomatis |
+
+### 6.1 Opsi jalur desa → InAWARE: langsung vs. lewat PetaBencana.id
+
+Permintaan spesifik: mengevaluasi apakah OpenSID/KelolaDesa/LayananDesa bisa **mendorong laporan langsung ke InAWARE**, bukan hanya ke database gabungan. Ditemukan dua kemungkinan jalur, dengan karakteristik berbeda:
+
+**Opsi A — Push langsung ke InAWARE**
+- InAWARE adalah versi kustom platform DisasterAWARE milik PDC (Pacific Disaster Center). Studi kasus PDC menyebut pengguna *"dapat mengunggah data dan membagikan produk situational awareness"* — mengindikasikan ada jalur unggah data, tapi **bukan dokumentasi API publik/self-service**.
+- PDC juga diketahui menerima feed data dari mitra pihak ketiga (mis. kamera lalu lintas dari Vizzion, data satelit kebakaran dari NASA) lewat API — membuktikan platform DisasterAWARE **secara teknis bisa** menerima data dari luar, tapi ini lewat **kemitraan resmi**, bukan API terbuka untuk umum.
+- Ada produk komersial bernama "DisasterAWARE API" (REST API, webhook, event stream) dipasarkan di situs terpisah (`explore.disasteraware.com`) — belum terkonfirmasi apakah ini tersedia/berlaku untuk deployment InAWARE Indonesia yang dipakai BNPB/BPBD.
+- **Kesimpulan**: push langsung ke InAWARE kemungkinan **bisa secara teknis**, tapi jalurnya adalah **negosiasi kemitraan institusional dengan PDC/BNPB**, bukan proses integrasi self-service. Ini sejalan dengan proses "Permintaan Akses" yang ditemukan sebelumnya — kemungkinan besar untuk akses lihat/baca (BPBD), belum tentu mencakup hak menulis data dari sistem pihak ketiga seperti OpenSID.
+
+**Opsi B — Lewat PetaBencana.id (jalur yang sudah terbukti)**
+- PetaBencana.id **sudah terbukti** mengalirkan data ke InAWARE secara operasional (temuan riset bagian 6 di dokumen 01) — ini bukan hipotesis, melainkan pipeline yang sudah berjalan.
+- PetaBencana.id punya dokumentasi API publik (Open API + Authenticated API) yang jauh lebih matang dibanding InAWARE/DisasterAWARE dari sisi developer experience.
+- Konsekuensi: laporan desa yang dikirim lewat jalur ini akan tercampur dengan format/skema pelaporan umum PetaBencana.id (umumnya berbasis titik lokasi + jenis bencana, condong ke banjir), dan **tidak otomatis bisa ditandai sebagai "laporan terverifikasi perangkat desa"** kecuali PetaBencana.id punya mekanisme untuk itu (perlu dikonfirmasi langsung ke Yayasan Peta Bencana).
+
+**Rekomendasi**: kejar **kedua jalur secara paralel, bukan pilih salah satu**:
+1. Jangka pendek — hubungi **Yayasan Peta Bencana** untuk mengonfirmasi detail Authenticated API dan kemungkinan menandai data asal OpenSID-ekosistem sebagai sumber terverifikasi. Ini jalur dengan risiko teknis paling rendah karena dokumentasinya publik dan pipeline ke InAWARE sudah terbukti.
+2. Jangka menengah — ajukan **permintaan akses formal ke BNPB** (`inaware.bnpb.go.id`) sekaligus menanyakan langsung apakah ada jalur bagi sistem pemda/desa pihak ketiga untuk mengirim data terverifikasi ke InAWARE (bukan hanya melihat dashboard). Ini jalur dengan nilai lebih tinggi dalam jangka panjang (kontrol penuh atas skema data terverifikasi desa) tapi butuh waktu negosiasi institusional.
+3. Keduanya **tidak menggantikan** desain `LaporanBencanaApiService` di bagian 2 — database gabungan tetap sumber kebenaran utama; integrasi ke PetaBencana.id/InAWARE bersifat **penerusan (forwarding) data terverifikasi ke luar**, bukan pengganti alur internal.
+
+### 6.2 Implikasi untuk kecamatan (OpenDK)
+
+Karena tidak ditemukan aplikasi kecamatan yang relevan untuk diintegrasikan (PATEN dkk. murni administratif), OpenDK kemungkinan besar **jadi sistem digital pertama** di level kecamatan untuk kebutuhan informasi bencana — bukan integrator ke sistem lain. Ini konsisten dengan celah yang sudah ditandai di diagram riset bagian 01 (dashed "ghost box" di lajur kecamatan).
+
+### 6.3 Implikasi untuk Koramil/Polsek
+
+Karena tidak ada sistem terpadu/API publik, jalur Koramil/Polsek dalam alur informasi bencana (riset bagian 3 & 5: "jalur informal, lebih cepat") **tetap manual/informal untuk saat ini** — tidak direkomendasikan sebagai target integrasi teknis di v1. Jika diperlukan ke depan, pendekatannya institusional (hubungi Polri terkait BOS, TNI terkait rencana modernisasi pelaporan Babinsa), bukan pembangunan integrasi API.
 
 ## Sumber
 
@@ -68,3 +110,13 @@ Ini yang perlu dijawab sebelum desain bisa cukup matang untuk masuk ke `/speckit
 - `AGENTS.md` (root repo) — pola arsitektur "API Satu Data" & aturan migrasi database OpenKab.
 - `specs/2503-dataspasial-integration/`, `specs/2504-pengelola-skema-editor/`, `specs/2505-penerbitan-adopsi-skema/`, `specs/2507-peta-gabungan-dashboard/` — preseden pola arsitektur yang direkomendasikan di bagian 2.
 - Topologi sistem (OpenSID/LayananDesa/KelolaDesa/database gabungan/OpenDK/OpenKab) dan jawaban di bagian 3 — dikonfirmasi langsung dalam diskusi, bukan hasil riset dokumen/web.
+- [# Open API — docs.petabencana.id](https://docs.petabencana.id/routes), [# API Terauntentikasi](https://docs.petabencana.id/authenticated-api), [# Pengantar](https://docs.petabencana.id/) — dokumentasi API publik PetaBencana.id.
+- [petabencana-docs (GitHub)](https://github.com/urbanriskmap/petabencana-docs)
+- [InAWARE system boosts disaster risk reduction in Indonesia — PDC](https://www.pdc.org/?p=4125), [Disaster managers in Indonesia turn training into action — PDC](https://www.pdc.org/disaster-managers-in-indonesia-turn-training-into-action/), [Indonesia's BNPB drafts standard operating procedures for InAWARE — PDC](https://www.pdc.org/?p=4067), [Case Study: InAWARE in Indonesia — PDC](https://www.pdc.org/inaware-program-case-study/)
+- [Natural Disaster API — Real-Time Alerts & Historical Data (DisasterAWARE, komersial)](https://explore.disasteraware.com/natural-disaster-api/), [Government & Humanitarian Disaster Intelligence APIs](https://www.disasteraware.com/solutions/government-humanitarian)
+- [Vizzion: Vizzion provides PDC with traffic cameras](http://www.vizzion.com/pdc.html)
+- [Satu Data Bencana Indonesia (BNPB) — apis.io](https://apis.io/providers/data-bnpb-go-id/)
+- [Perka BNPB No. 7/2012 tentang Pengelolaan Data dan Informasi](https://infolaras.bpbd.garutkab.go.id/wp-content/uploads/2022/03/perka-no-7-tahun-2012-tentang-pengelolaan-data-dan-informasi-2109.pdf)
+- [Diluncurkan, Aplikasi Binmas Online Sistem Dipakai Untuk Pemolisian Prediktif — RMOL](https://rmol.id/read/2021/05/05/486791/diluncurkan-aplikasi-binmas-online-sistem-dipakai-untuk-pemolisian-prediktif)
+- [Panggil Cepat Babinsa Lewat Si-Gasim Kowil — jatengprov.go.id](https://jatengprov.go.id/?p=68151)
+- [Model Pengembangan Pelayanan Administrasi Terpadu Kecamatan (PATEN) Berbasis Governansi Digital Berkelanjutan](https://jurnal.unmer.ac.id/index.php/jpkm/article/view/5149)

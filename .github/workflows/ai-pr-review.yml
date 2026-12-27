@@ -1,7 +1,11 @@
 name: 🤖 PHP AI PR Review (SSH Mode)
 
 on:
-  pull_request:
+  # pull_request_target: jalan di konteks repo basis sehingga GITHUB_TOKEN
+  # tetap punya izin tulis & secrets tersedia walau PR berasal dari fork.
+  # Aman di sini karena workflow TIDAK meng-checkout / menjalankan kode PR —
+  # hanya mengirim komentar & SSH ke server review dengan skrip tetap dari basis.
+  pull_request_target:
     types: [opened, ready_for_review]
     paths:
       - "**.php"
@@ -30,10 +34,11 @@ jobs:
     name: PHP Code Review via SSH
     runs-on: ubuntu-latest
     timeout-minutes: 5           # Cukup untuk launch background process di server
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false  # Skip draft PR; handle saat ready_for_review
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.draft == false  # Skip draft PR; handle saat ready_for_review
 
     permissions:
       pull-requests: write
+      issues: write          # komentar PR memakai Issues API (POST /issues/:n/comments)
 
     steps:
       # ── Step 1: Post komentar "sedang berjalan" ────────────────────────────

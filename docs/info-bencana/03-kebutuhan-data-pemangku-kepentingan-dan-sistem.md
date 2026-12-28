@@ -52,6 +52,44 @@ Dasar hukum: **UU Nomor 24 Tahun 2007 tentang Penanggulangan Bencana**, Pasal 33
 
 **Kelompok rentan** yang diberi prioritas perlindungan selama tanggap darurat (Pasal 55) didefinisikan UU 24/2007 sebagai 4 kategori dasar: bayi/balita/anak-anak · ibu hamil/menyusui · penyandang disabilitas · lansia. Ini basis hukum paling dasar dari granularitas kelompok rentan yang kemudian diperdalam bertingkat oleh Kepmen Desa 71/2021 dan Juklak BNPB No. 9/2023 — lihat bagian 6 poin 4 untuk detail dan status gap-nya.
 
+#### Diagram: siklus bencana dan pemetaan pengumpulan data
+
+Dipecah jadi dua diagram terpisah (bukan satu diagram bersarang) supaya masing-masing tetap terbaca jelas saat di-zoom.
+
+**1) Peta tiga tahap** — ringkasan visual tahap 1.0, formulir resmi mana (bagian 2) berlaku di tahap mana:
+
+```mermaid
+flowchart LR
+    classDef scope fill:#fff3cd,stroke:#d39e00,stroke-width:3px,color:#000;
+    classDef secondary fill:#e7f3ff,stroke:#4a90d9,stroke-width:2px,color:#000;
+
+    A["(a) PRABENCANA<br/>Form PD — Profil Daerah<br/>Perka BNPB 8/2011 · bagian 2.1<br/>sekunder"]:::secondary
+    B["(b) SAAT TANGGAP DARURAT<br/>Formulir Data Kejadian & Dampak (2.2)<br/>+ Kaji Cepat (2.2b)<br/>FOKUS UTAMA FITUR INI · bagian 3.1–3.7"]:::scope
+    C["(c) PASCABENCANA<br/>Jitupasna/PDNA<br/>Perka BNPB 15/2011 · bagian 2.3<br/>sekunder"]:::secondary
+
+    A --> B --> C
+```
+
+**2) Rantai aktor di tahap tanggap darurat** — siapa mengisi/memverifikasi data apa, dari laporan warga sampai penetapan status oleh Bupati (bagian 3.1–3.7), plus jalur paralel Dana Desa (bagian 2.4):
+
+```mermaid
+flowchart TB
+    classDef scope fill:#fff3cd,stroke:#d39e00,stroke-width:2px,color:#000;
+    classDef secondary fill:#f1f1f1,stroke:#999,stroke-dasharray: 5 5,color:#000;
+
+    W["Warga melapor<br/>jenis · lokasi · waktu · foto · deskripsi<br/>bagian 3.1"]:::scope
+    RT["RT/RW/Satlinmas konsolidasi<br/>rekap per RT/RW<br/>bagian 3.2"]:::scope
+    DS["Kepala Desa/operator verifikasi<br/>Formulir Data Kejadian & Dampak (2.2)<br/>data korban, kerusakan, kebutuhan<br/>bagian 3.3"]:::scope
+    BP["BPBD/TRC kaji cepat<br/>KIB, taksiran kerugian awal, rekomendasi status<br/>Kaji Cepat (2.2b) · bagian 3.5"]:::scope
+    BT["Bupati menetapkan status<br/>siaga → tanggap → transisi pemulihan<br/>Pasal 51 UU 24/2007 · bagian 3.7"]:::scope
+    DANA["Jalur paralel: Dana Desa<br/>Musyawarah Desa Khusus<br/>lapor ke Bupati & Kemendesa PDTT<br/>bagian 2.4 · gap #5"]:::secondary
+
+    W --> RT --> DS --> BP --> BT
+    DS -.-> DANA
+```
+
+**Legenda**: kotak **kuning** = data yang jadi fokus implementasi awal (tahap tanggap darurat, rantai warga→RT/RW→desa→BPBD→Bupati). Kotak **biru** = data resmi BNPB di tahap lain (prabencana/pascabencana) — didokumentasikan lengkap tapi sekunder untuk v1. Kotak **abu-abu putus-putus** = jalur administratif paralel (akuntabilitas Dana Desa), bukan bagian dari laporan kejadian itu sendiri.
+
 Dasar hukum: **Peraturan BNPB Nomor 1 Tahun 2023 tentang Satu Data Bencana** (Pasal 4–5) menetapkan bahwa **Data Bencana** nasional terdiri dari empat kategori besar, masing-masing dengan sub-kategori wajib ("paling sedikit terdiri atas"):
 
 | Kategori (Pasal 4) | Kapan dikumpulkan | Sub-kategori wajib (Pasal 5) |

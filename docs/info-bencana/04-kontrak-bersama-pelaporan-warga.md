@@ -119,6 +119,25 @@ Hanya dua status yang relevan di komponen ini — **bukan** lifecycle penuh `bar
 
 `ringkasan_korban` sengaja berupa angka agregat, bukan data pribadi per-korban — detail individu tetap di database gabungan, diakses lewat permission terpisah jika benar-benar dibutuhkan (di luar skop notifikasi).
 
+### 5.1b. Saluran notifikasi eksternal (email/WA/Telegram) — slice terpisah, **bukan** bagian Komponen 1
+
+**Status**: usulan ke depan, dicatat sekarang supaya OpenSID/OpenDK/OpenKab tidak mendesain dengan asumsi notifikasi selamanya in-app saja — **tidak** mengubah skop build Komponen 1 (5.1 tetap berlaku apa adanya: in-app, polling, channel database).
+
+**Kenapa dibutuhkan**: notifikasi in-app saja berisiko tidak efektif — pejabat Pemda (BPBD/Pusdalops-PB, dan analognya di kecamatan untuk OpenDK) tidak selalu membuka OpenKab/OpenDK secara rutin, sehingga notifikasi yang hanya muncul di dalam aplikasi bisa terlewat justru saat paling dibutuhkan (tanggap darurat).
+
+**Kenapa jadi slice sendiri, bukan ditambahkan ke Komponen 1**: ini kebutuhan integrasi (gateway WhatsApp/Telegram, konfigurasi SMTP, data kontak, preferensi channel per pengguna) yang sepenuhnya ortogonal dari logika baca/notifikasi in-app yang sudah dispesifikasikan di 5.1 — tidak mengubah satupun FR yang sudah ada, murni aditif. Berlaku untuk **OpenKab maupun OpenDK** (keduanya punya pola permission `*-read` yang sama), jadi kontrak ini sengaja ditulis di sini (bukan di spec satu aplikasi saja) supaya kedua sisi mendesain terhadap kontrak yang sama.
+
+**Yang sudah disepakati**:
+- **Pemicu notifikasi sama persis dengan 5.1** — status mencapai `diverifikasi`, tidak ada event/trigger baru yang perlu dibangun di sisi database gabungan.
+- **Channel kandidat**: email, WhatsApp, Telegram — dipilih karena paling umum dipakai pejabat Pemda di lapangan (bukan daftar tertutup; bisa bertambah).
+- **Struktur slice**: satu spec baru (mis. `notifikasi-multisaluran`), bukan satu spec per channel — tiap channel jadi User Story berprioritas sendiri (P1/P2/P3) sehingga bisa dirilis bertahap (mis. email dulu, lalu WA) tanpa menunggu semuanya selesai sekaligus.
+
+**Yang sengaja belum diputuskan di sini — terbuka untuk `/speckit.clarify` saat slice itu digarap**:
+- Penyimpanan & manajemen data kontak (nomor WA, chat ID Telegram, alamat email per pejabat) — di mana disimpan, siapa yang memelihara, dan model opt-in/consent-nya.
+- Pilihan gateway/provider WhatsApp Business API (termasuk kebutuhan template pesan pra-disetujui untuk pesan proaktif di luar jendela sesi) dan manajemen bot token Telegram per kabupaten/kecamatan.
+- Kepemilikan biaya gateway pihak ketiga (per instansi kabupaten/kecamatan, atau terpusat).
+- Preferensi channel per pengguna (wajib semua channel, atau pengguna memilih sendiri) dan penanganan volume tinggi (apakah notifikasi dibatasi/digabung saat banyak laporan terverifikasi bersamaan, supaya tidak jadi badai pesan WA/Telegram ke satu nomor).
+
 ### 5.2 Penerusan eksternal — PetaBencana.id/BencanaBot & InAWARE
 
 Rujuk [02 §6.1](02-desain-arsitektur-sistem.md) untuk analisis lengkap Opsi A vs. Opsi B. Keputusan untuk Komponen 1:

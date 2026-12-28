@@ -90,6 +90,12 @@ flowchart TB
 
 **Legenda**: kotak **kuning** = data yang jadi fokus implementasi awal (tahap tanggap darurat, rantai warga→RT/RW→desa→BPBD→Bupati). Kotak **biru** = data resmi BNPB di tahap lain (prabencana/pascabencana) — didokumentasikan lengkap tapi sekunder untuk v1. Kotak **abu-abu putus-putus** = jalur administratif paralel (akuntabilitas Dana Desa), bukan bagian dari laporan kejadian itu sendiri.
 
+**Versi gambar mandiri (PNG, beri judul & penjelasan sendiri)** — untuk dibagikan di luar GitHub (presentasi, chat, media sosial), bukan sekadar bergantung pada rendering mermaid:
+
+![Peta Siklus Penanggulangan Bencana → Pengumpulan Data](../../dokumentasi-lokal/info-bencana/01-peta-siklus-bencana.png)
+
+![Rantai Pelaporan Bencana — Tahap Tanggap Darurat](../../dokumentasi-lokal/info-bencana/02-rantai-pelaporan-tanggap-darurat.png)
+
 Dasar hukum: **Peraturan BNPB Nomor 1 Tahun 2023 tentang Satu Data Bencana** (Pasal 4–5) menetapkan bahwa **Data Bencana** nasional terdiri dari empat kategori besar, masing-masing dengan sub-kategori wajib ("paling sedikit terdiri atas"):
 
 | Kategori (Pasal 4) | Kapan dikumpulkan | Sub-kategori wajib (Pasal 5) |

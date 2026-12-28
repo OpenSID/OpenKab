@@ -44,6 +44,30 @@ Dokumen ini **bukan** kontrak API final (format request/response detail disusun 
 
 **Di luar skema ini** (lihat 03 §5 untuk field lengkap, dan bagian 7 di bawah): kebutuhan mendesak tahap TRC, taksiran kerugian Rp, status & rekomendasi darurat, sumber daya & bantuan, Dana Desa — semua butuh status `diteruskan`/`ditindaklanjuti` ke atas, di luar skop Komponen 1.
 
+## 2a. Prinsip desain skema untuk ekstensi mulus
+
+Bagian 2 di atas sengaja berhenti di level *kelompok field*, bukan DDL — tabel sebenarnya didefinisikan di **database gabungan**, bukan di OpenKab, jadi detail kolom (tipe, index) adalah keputusan tim yang memegang database gabungan tersebut. Tapi supaya Komponen 2+ (triase BPBD, taksiran kerugian, sumber daya & bantuan) **tidak memaksa migrasi/`ALTER` besar** di atas data yang sudah dipakai Komponen 1, kontrak ini mengunci tiga prinsip struktural yang perlu diikuti sejak awal:
+
+1. **Tabel inti tetap ramping — kelompok field lain jadi tabel anak (1-ke-banyak), bukan kolom flat.**
+   Satu tabel inti `laporan_bencana` berisi **hanya**: identitas kejadian, `status`, dan metadata lifecycle (bagian 2). Kelompok lain masing-masing jadi tabel anak terpisah, keyed by `laporan_id`:
+
+   | Tabel anak | Satu baris = | Kenapa bukan kolom flat |
+   |---|---|---|
+   | `laporan_bencana_korban` | satu kombinasi kategori korban × usia × jenis kelamin (+ flag kelompok rentan) | kombinasinya banyak dan tidak tetap jumlahnya — kolom flat berarti `ALTER TABLE` tiap kali ada kategori baru |
+   | `laporan_bencana_kerusakan` | satu aset (rumah / fasilitas desa / akses jalan) + kondisinya | jumlah aset per laporan bervariasi, bukan satu-ke-satu |
+
+   Dengan pola ini, Komponen 2+ menambah tabel anak baru (`laporan_bencana_taksiran_kerugian`, `laporan_bencana_bantuan`, dll.) **tanpa menyentuh** `laporan_bencana` atau tabel anak yang sudah ada — konsisten dengan prinsip migrasi aditif yang sudah jadi aturan di `AGENTS.md` ("hanya tabel baru yang belum ada"), diterapkan di level desain field, bukan cuma di level migrasi OpenKab.
+
+2. **Definisikan `status` sebagai enum penuh lima nilai sekarang, walau Komponen 1 cuma memakai dua.**
+   `baru, diverifikasi, diteruskan, ditindaklanjuti, selesai` — semuanya didefinisikan di skema sejak awal (bagian 4 hanya membatasi *yang dipakai*, bukan *yang didefinisikan*). Menambah nilai enum setelah data produksi ada jauh lebih mahal daripada mendefinisikannya kosong di awal.
+
+3. **Riwayat perubahan status jadi tabel log terpisah (append-only), bukan satu kolom "riwayat" di tabel inti.**
+   `laporan_bencana_status_log` (`laporan_id`, `status_lama`, `status_baru`, `oleh`, `pada`). Komponen BPBD akan butuh audit trail status penuh untuk triase — tabel log yang sudah ada sejak Komponen 1 berarti tidak perlu migrasi data historis saat komponen itu dibangun.
+
+**Satu hal yang sengaja *tidak* direkomendasikan**: kolom `JSON`/`data_tambahan` sebagai tempat sampah untuk "field yang belum kepikiran". Ini kelihatan seperti cara mudah untuk "future-proof", tapi menyembunyikan skema di dalam blob tidak bisa diindex/divalidasi, dan field 03 §5 yang belum masuk Komponen 1 (taksiran kerugian, sumber daya & bantuan) sudah cukup jelas bentuknya untuk langsung jadi tabel anak biasa saat komponennya datang — bukan dipaksa masuk JSON lebih dulu.
+
+**Catatan tanggung jawab**: tiga prinsip di atas adalah permintaan desain ke tim yang memegang database gabungan (kemungkinan tim OpenSID), bukan sesuatu yang bisa dipaksakan dari sisi OpenKab — OpenKab hanya membaca lewat `LaporanBencanaApiService` (bagian 1) dan tidak punya migrasi sendiri untuk data ini.
+
 ## 3. Hak akses
 
 Ikuti pola `spatie/laravel-permission` yang sudah ada di OpenKab (02 §2):

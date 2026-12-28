@@ -56,6 +56,7 @@
   "overrides": {
     "moment": "^2.31.0",
     "terser": "^5.51.3",
-    "semver": "^6.3.2"
+    "semver": "^6.3.2",
+    "summernote": "^0.10.2"
   }
 }

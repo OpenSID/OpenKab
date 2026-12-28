@@ -95,6 +95,12 @@ Hanya dua status yang relevan di komponen ini — **bukan** lifecycle penuh `bar
 
 **Mekanisme — diusulkan sebagai default v1**: *polling*, bukan push/webhook. OpenDK dan OpenKab sama-sama tidak punya tabel lokal dan membaca lewat API (02 §1–2) — jadi default paling konsisten dengan pola arsitektur yang sudah ada adalah **scheduled job** (Laravel Task Scheduling di sisi OpenKab) yang memanggil `GET /laporan-bencana?status=diverifikasi&diperbarui_sejak=<cursor>` secara berkala (mis. tiap 1–5 menit), lalu membuat notifikasi in-app (Laravel Notification, channel database) untuk user bertanda `laporan-bencana-read`. Push/webhook sungguhan adalah peningkatan untuk iterasi berikutnya jika *latency* 1–5 menit terbukti tidak cukup — **tidak diasumsikan dibutuhkan di v1**.
 
+**Jika iterasi push dibutuhkan nanti — mekanisme yang disarankan (keputusan sudah dipertimbangkan, dicatat di sini supaya tidak didebat ulang)**:
+
+- **Ditolak: database trigger sinkron di `database gabungan` yang langsung memanggil HTTP.** MySQL/MariaDB tidak punya HTTP client native — ini butuh UDF tidak aman (`sys_exec`/curl UDF). Lebih parah, trigger berjalan *di dalam* transaksi yang sama dengan submit/verifikasi laporan warga, jadi kalau endpoint OpenKab lambat/down, itu langsung mengikat kemampuan warga menyimpan laporan ke uptime OpenKab — coupling yang justru ingin dihindari push.
+- **Disarankan: push level-aplikasi dari OpenSID, lewat job antrian (queue) yang di-dispatch setelah transaksi commit** (mis. `DB::afterCommit` + queue berbasis tabel `jobs`), bukan panggilan HTTP sinkron langsung di controller. Ini memberi jaminan atomicity yang sama seperti pola *transactional outbox* (baris job tercatat bersamaan dengan perubahan status, tidak hilang kalau proses crash tepat setelah commit) tanpa menaruh logika di skema database — logikanya tetap di kode aplikasi OpenSID yang bisa di-test dan di-deploy lewat jalur normal. Worker queue yang melakukan panggilan HTTP-nya, dengan retry/backoff bawaan queue kalau OpenKab sedang tidak bisa dihubungi.
+- **Biaya yang sama terlepas dari pilihan mekanisme pengirim**: OpenKab tetap butuh endpoint webhook baru yang diautentikasi (HMAC signing per kabupaten, rate limit, CSRF-exempt) — ini bukan sesuatu yang dihindari oleh salah satu opsi, jadi bukan faktor pembeda.
+
 **Payload minimum** (dibaca lewat `LaporanBencanaApiService` / analognya di OpenDK):
 
 ```

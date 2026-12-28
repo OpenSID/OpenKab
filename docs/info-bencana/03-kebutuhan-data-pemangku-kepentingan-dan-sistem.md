@@ -242,14 +242,30 @@ Temuan penting: Kepmen Desa PDTT No. 71/2021 mendefinisikan siklus penanganan be
 
 Melanjutkan pemetaan pemangku kepentingan di [01](01-riset-sistem-dan-pemangku-kepentingan.md) bagian 2–5, berikut kebutuhan data konkret tiap pihak — field apa yang mereka **isi** (↑) dan field apa yang mereka **butuh baca** (↓).
 
-### 3.1 Warga (pelapor awal, informal)
+### 3.1 Warga (pelapor awal, informal) — alur pelaporan langsung warga
+
+Ini **flow kunci** fitur ini (laporan pertama yang memicu seluruh lifecycle), jadi diriset lebih dalam: dasar hukumnya, dan lima preseden nyata pelaporan warga langsung (bukan asumsi desain semata).
+
+**Dasar hukum — pelaporan warga bersifat informal, bukan kewajiban formal.** UU Nomor 24 Tahun 2007 tentang Penanggulangan Bencana, **Pasal 26–27** (Bab V, Hak dan Kewajiban Masyarakat), dibaca langsung: warga punya **hak** atas informasi kebencanaan (Pasal 26), dan **kewajiban** yang relevan hanya "memberikan informasi yang benar kepada publik tentang penanggulangan bencana" (Pasal 27 huruf c) — kewajiban memberi info yang *benar*, bukan kewajiban mengisi laporan terstruktur apa pun. **Tidak ada pasal yang mewajibkan format/field pelaporan warga.** Ini mengonfirmasi arah desain yang sudah diasumsikan: form warga harus serendah mungkin friksinya, bukan form kepatuhan.
+
+**Lima preseden nyata pelaporan warga langsung** (semua sistem yang benar-benar dipakai publik, bukan rancangan di atas kertas):
+
+| Sistem | Field yang diminta dari warga | Sumber |
+|---|---|---|
+| **PetaBencana.id** (lihat skema lengkap di 4.5) | `disaster_type` (pilihan pendek: flood/earthquake/extreme wind/forest fire/haze/volcano) · `location` · `created_at` · teks bebas · foto opsional | Dokumentasi API resmi — preseden paling dekat dengan yang dibutuhkan OpenSID. |
+| **Layanan 112** (Permenkominfo No. 10/2016) | Operator panggilan **hanya diwajibkan** mencatat: nomor telepon, lokasi, dan waktu penerimaan (Pasal 15 ayat 2 huruf d) — tidak ada field insiden terstruktur lain yang diwajibkan secara nasional. Kategori kejadian dibatasi 7 jenis besar: kebakaran, kerusuhan, kecelakaan, **bencana alam**, masalah kesehatan, gangguan kamtibmas, keadaan darurat lainnya (Pasal 4 ayat 2) — jauh lebih sederhana dari taksonomi 13-jenis BNPB (1.1). Detail isian per insiden diserahkan ke SOP masing-masing pemda (Pasal 18), tidak distandarkan nasional. | Dibaca langsung dari teks regulasi. |
+| **JAKI "JakLapor"** (Pemprov DKI Jakarta) | Alur: foto dulu → pilih kategori laporan → isi deskripsi + penanda lokasi → atur visibilitas (tersembunyi/tampil) → konfirmasi laporan akurat. Pola **"foto dulu, form kemudian"**, bukan form-first. | Pusat bantuan JAKI (halaman daftar kategori spesifik tidak berhasil diakses — host tidak merespons). |
+| **MAGMA Indonesia "Lapor Bencana"** (Badan Geologi, disebut juga *Society/Community Reporting System*) | Disebutkan sebagai "media pelaporan kejadian bencana geologi bagi masyarakat... di sekitar wilayah bencana" — preseden resmi pemerintah untuk pelaporan warga khusus bencana geologi (gempa/gunung api/gerakan tanah). **Field persisnya tidak berhasil diverifikasi** dari sumber mana pun yang diriset (artikel sekunder hanya menjelaskan tujuan fitur, bukan daftar isian). | Situs resmi ESDM/Badan Geologi — perlu cek langsung ke aplikasi/`magma.esdm.go.id` untuk field pasti. |
+| **Ushahidi** (platform crowdsourcing krisis generik, dipakai luas secara internasional) | **Sengaja tidak punya skema baku** — versi platform saat ini dirancang sebagai *survey builder* yang bisa dikonfigurasi bebas per kebutuhan, bukan form tetap dengan field title/description/category/location bawaan. | Dokumentasi resmi Ushahidi Platform v3. |
+
+**Konvergensi dari seluruh preseden** (bukan satu pun yang membutuhkan field berat dari warga): jenis kejadian (pilihan pendek, bukan taksonomi lengkap) + lokasi + waktu + media (foto/video, didorong tapi opsional) + deskripsi bebas. **Tidak ada preseden yang meminta warga mengisi**: kode jenis bencana resmi, data korban terstruktur, taksiran kerugian, atau identitas kejadian resmi (KIB) — semua itu konsisten ditempatkan sebagai pekerjaan verifikasi oleh aparat/operator (lihat 3.3 dan 3.5), bukan oleh pelapor awal.
 
 | Arah | Data |
 |---|---|
-| ↑ Isi (minimal, informal) | Jenis kejadian yang dilihat/dialami (bebas teks/pilihan sederhana) · lokasi (titik GPS atau alamat/RT-RW) · waktu · foto/video (jika ada) · deskripsi singkat · kontak pelapor |
+| ↑ Isi (minimal, informal) | Jenis kejadian (pilihan pendek yang mudah dikenali awam — mis. banjir/longsor/angin kencang/gempa/kebakaran/lainnya — bukan 13 kode BNPB penuh) · lokasi (titik GPS otomatis + opsi koreksi manual/alamat/RT-RW) · waktu (default waktu submit, bisa dikoreksi) · foto/video (opsional, didorong — pola "foto dulu" dari JAKI) · deskripsi singkat bebas teks · kontak pelapor (untuk follow-up internal, bukan untuk publik) |
 | ↓ Baca | Status laporan sendiri (diterima/diverifikasi/ditindaklanjuti) — ini keluhan transparansi yang eksplisit disebut di riset 01 bagian 1 |
 
-Warga **tidak** mengisi field teknis (KIB, kode jenis bencana resmi, taksiran kerugian Rp) — itu pekerjaan verifikasi aparat desa/BPBD. Field warga murni deskriptif, mendekati skema PetaBencana.id (lihat 4.5).
+Warga **tidak** mengisi field teknis (KIB, kode jenis bencana resmi 13-jenis, taksiran kerugian Rp, data korban terstruktur) — itu pekerjaan verifikasi aparat desa/BPBD. Field warga murni deskriptif dan singkat, konsisten dengan seluruh lima preseden di atas.
 
 ### 3.2 RT/RW/Satlinmas/Satgas Destana (konsolidasi tingkat dusun)
 
@@ -430,3 +446,5 @@ Status per 2026-12-28: riset lanjutan dilakukan untuk keenam gap di bawah. Tiga 
 - [Juklak BNPB Nomor 9 Tahun 2023 tentang Pengelolaan Data dan Informasi Pengungsi Terpilah pada Keadaan Darurat Bencana](https://indonesia.unfpa.org/sites/default/files/pub-pdf/bnpb_juklak_no_9_2023_data_terpilah.pdf) — breakdown kelompok rentan level keempat, khusus manajemen pengungsian (gap #4).
 - [Peraturan Bupati Tanah Datar Nomor 131 Tahun 2021 tentang Tugas dan Fungsi BPBD](https://peraturan.bpk.go.id/Download/194304/Perbup%20131%20Th%202021%20Tusi%20BPBD.pdf) — dibaca untuk validasi lokal (gap #6); isinya boilerplate SOTK generik, tidak memuat formulir data spesifik.
 - [Peraturan Daerah Kabupaten Pasaman Barat Nomor 4 Tahun 2018 tentang Penyelenggaraan Penanggulangan Bencana](https://peraturan.bpk.go.id/Download/83041/Perda%20Kab.%20Pasbar%20Nomor%204%20Tahun%202018.pdf) — validasi lokal paling konklusif dari ketiga kabupaten sasaran: alur penetapan status oleh Bupati, field laporan situasi kejadian, delegasi kewenangan ke nagari, Kelompok Siaga Bencana (gap #6).
+- [Undang-Undang Nomor 24 Tahun 2007 tentang Penanggulangan Bencana](https://jdih.esdm.go.id/common/dokumen-external/uu-24-2007.pdf) — Pasal 26–27 (Bab V, Hak dan Kewajiban Masyarakat): dasar hukum pelaporan warga bersifat informal, bukan kewajiban laporan terstruktur (bagian 3.1).
+- [Peraturan Menteri Komunikasi dan Informatika Nomor 10 Tahun 2016 tentang Layanan Nomor Tunggal Panggilan Darurat (112)](https://jdih.komdigi.go.id/produk_hukum/view/id/539/t/peraturan-menteri-komunikasi-dan-informatika-nomor-10-tahun-2016-tanggal-15-juli-2016) — Pasal 4 ayat 2 (7 kategori kejadian) & Pasal 15 ayat 2 huruf d (field minimal panggilan darurat: nomor, lokasi, waktu) — preseden nasional field minimal pelaporan warga langsung (bagian 3.1).

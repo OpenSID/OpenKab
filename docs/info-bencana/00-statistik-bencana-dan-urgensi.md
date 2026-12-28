@@ -4,7 +4,7 @@
 **Status**: Draf — data pendukung untuk justifikasi fitur Info Bencana (OpenSID + OpenKab)
 **Konteks**: Sebagian pemangku kepentingan/komunitas belum yakin fitur alur informasi bencana ini prioritas. Dokumen ini mengumpulkan data resmi (BNPB, BPS) tentang tren kejadian dan dampak bencana tiga-empat tahun terakhir, khususnya yang menimpa desa, untuk memberi perspektif kuantitatif atas urgensi tersebut.
 
-**Diagram & data interaktif**: [Statistik Bencana Indonesia 2023–2025: Dampak terhadap Desa](https://claude.ai/artifact/APLLPuVE7rhq1MY7ySYyCx) — versi visual (grafik batang, kartu statistik) dari data 2023–2025 di dokumen ini. Data 2026 di dokumen ini lebih baru dari versi artifact tersebut.
+**Diagram & data interaktif**: [Statistik Bencana Indonesia 2023–2026: Dampak terhadap Desa](https://claude.ai/artifact/APLLPuVE7rhq1MY7ySYyCx) — versi visual (grafik batang, kartu statistik) dari data di dokumen ini, termasuk update 2026.
 
 ---
 

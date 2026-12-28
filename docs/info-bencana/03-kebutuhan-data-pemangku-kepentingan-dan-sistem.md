@@ -22,6 +22,7 @@
 
 ## 0. Cara membaca dokumen ini
 
+- Bagian 1.0 mendefinisikan **siklus penanggulangan bencana** (tiga tahap resmi UU 24/2007) — baca ini dulu, karena seluruh bagian 1–3 mengikuti pembagian tahapnya.
 - Bagian 1–2 merangkum **kerangka data resmi BNPB** (bukan hasil rancangan kami) — ini baseline yang menjawab pertanyaan taksonomi di 02 bagian 4.
 - Bagian 3 memetakan **kebutuhan data per pemangku kepentingan** (manusia/jabatan) — melanjutkan daftar pemangku kepentingan di 01.
 - Bagian 4 memetakan **kebutuhan data per sistem/aplikasi** (OpenSID, OpenKab, PetaBencana.id, dst.) — melanjutkan topologi sistem di 02 bagian 1.
@@ -31,6 +32,25 @@
 ---
 
 ## 1. Kerangka data resmi BNPB: empat kategori sepanjang siklus bencana
+
+### 1.0 Siklus Penanggulangan Bencana: definisi dan tahapan (UU Nomor 24 Tahun 2007)
+
+Dasar hukum: **UU Nomor 24 Tahun 2007 tentang Penanggulangan Bencana**, Pasal 33, menetapkan bahwa penyelenggaraan penanggulangan bencana terdiri atas **3 (tiga) tahap**: (a) prabencana, (b) saat tanggap darurat, (c) pascabencana. Seluruh kerangka data BNPB di bagian ini (empat kategori di bawah), formulir resmi di bagian 2, dan kebutuhan data per pemangku kepentingan di bagian 3 mengikuti pembagian tahap ini — jadi penting dipahami dulu sebelum masuk ke detail data.
+
+| Tahap (Pasal 33) | Sub-tahap / kegiatan | Dasar pasal | Siapa menetapkan/berwenang |
+|---|---|---|---|
+| **a. Prabencana** — situasi tidak terjadi bencana | Perencanaan penanggulangan bencana · pengurangan risiko bencana · pencegahan · pemaduan dalam perencanaan pembangunan · persyaratan analisis risiko bencana · penegakan tata ruang · pendidikan & pelatihan · standar teknis | Pasal 34–43 | Pemerintah/pemda sesuai kewenangan; dikoordinasikan Badan (BNPB/BPBD) |
+| **a. Prabencana** — situasi ada potensi bencana | Kesiapsiagaan · peringatan dini · mitigasi bencana | Pasal 34, 44–47 | idem |
+| **b. Saat tanggap darurat** | Pengkajian cepat (lokasi, jumlah korban, kerusakan prasarana, gangguan pelayanan, sumber daya) · **penentuan status keadaan darurat bencana** · penyelamatan & evakuasi korban · pemenuhan kebutuhan dasar (air/pangan/sandang/kesehatan/psikososial/hunian) · perlindungan kelompok rentan · pemulihan segera prasarana/sarana vital | Pasal 48–56 | Penentuan status darurat: skala nasional oleh **Presiden**, provinsi oleh **Gubernur**, kabupaten/kota oleh **Bupati/Wali Kota** (Pasal 51) — dasar hukum nasional dari temuan konkret di bagian 6 poin 6 (Perda Pasaman Barat Pasal 28: BPBD menyampaikan laporan kondisi bencana, Bupati menetapkan status) |
+| **c. Pascabencana** | Rehabilitasi · rekonstruksi | Pasal 33 huruf c, Pasal 57 dst. | Pemerintah/pemda, dikoordinasikan Badan |
+
+**Implikasi untuk skop fitur ini** (lihat Ringkasan Eksekutif): `LaporanBencanaApiService` berada di tahap **(b) saat tanggap darurat** — tepatnya tiga kegiatan pertamanya (pengkajian cepat, penentuan status, penyelamatan/evakuasi) yang paling real-time dan paling bergantung pada alur pelaporan warga→desa→BPBD yang cepat (bagian 3.1–3.5). Tahap (a) prabencana (Form PD, bagian 2.1) dan (c) pascabencana (Jitupasna, bagian 2.3) tetap didokumentasikan secara lengkap karena BNPB mewajibkan datanya sepanjang siklus (bagian 1 di bawah), tapi beroperasi pada skala waktu mingguan/bulanan dan melibatkan tim/proses berbeda — konsisten dengan keputusan skop sekunder di Ringkasan Eksekutif.
+
+**Granularitas lebih halus di level operasional kabupaten.** UU 24/2007 sendiri hanya mengenal satu tahap "saat tanggap darurat" yang utuh, tapi praktik kabupaten/kota yang divalidasi (bagian 6 poin 6) membaginya jadi beberapa **sub-status berurutan**, masing-masing ditetapkan terpisah oleh Bupati: **siaga darurat → tanggap darurat → transisi darurat ke pemulihan**. Implikasi desain: field status darurat di skema "Laporan Bencana" (bagian 5) sebaiknya mengakomodasi ketiga sub-status ini, bukan sekadar boolean "darurat/tidak darurat".
+
+**Varian penamaan di level desa.** Kepmen Desa PDTT No. 71/2021 (bagian 2.4) memakai siklus yang substansinya sama tapi dikelompokkan ulang untuk konteks desa: **pencegahan & mitigasi → kesiapsiagaan → tanggap darurat → rehabilitasi & rekonstruksi** — menggabungkan sub-tahap prabencana UU 24/2007 menjadi satu fase "pencegahan & mitigasi," tanpa mengubah urutan atau makna tahapannya.
+
+**Kelompok rentan** yang diberi prioritas perlindungan selama tanggap darurat (Pasal 55) didefinisikan UU 24/2007 sebagai 4 kategori dasar: bayi/balita/anak-anak · ibu hamil/menyusui · penyandang disabilitas · lansia. Ini basis hukum paling dasar dari granularitas kelompok rentan yang kemudian diperdalam bertingkat oleh Kepmen Desa 71/2021 dan Juklak BNPB No. 9/2023 — lihat bagian 6 poin 4 untuk detail dan status gap-nya.
 
 Dasar hukum: **Peraturan BNPB Nomor 1 Tahun 2023 tentang Satu Data Bencana** (Pasal 4–5) menetapkan bahwa **Data Bencana** nasional terdiri dari empat kategori besar, masing-masing dengan sub-kategori wajib ("paling sedikit terdiri atas"):
 
@@ -446,5 +466,5 @@ Status per 2026-12-28: riset lanjutan dilakukan untuk keenam gap di bawah. Tiga 
 - [Juklak BNPB Nomor 9 Tahun 2023 tentang Pengelolaan Data dan Informasi Pengungsi Terpilah pada Keadaan Darurat Bencana](https://indonesia.unfpa.org/sites/default/files/pub-pdf/bnpb_juklak_no_9_2023_data_terpilah.pdf) — breakdown kelompok rentan level keempat, khusus manajemen pengungsian (gap #4).
 - [Peraturan Bupati Tanah Datar Nomor 131 Tahun 2021 tentang Tugas dan Fungsi BPBD](https://peraturan.bpk.go.id/Download/194304/Perbup%20131%20Th%202021%20Tusi%20BPBD.pdf) — dibaca untuk validasi lokal (gap #6); isinya boilerplate SOTK generik, tidak memuat formulir data spesifik.
 - [Peraturan Daerah Kabupaten Pasaman Barat Nomor 4 Tahun 2018 tentang Penyelenggaraan Penanggulangan Bencana](https://peraturan.bpk.go.id/Download/83041/Perda%20Kab.%20Pasbar%20Nomor%204%20Tahun%202018.pdf) — validasi lokal paling konklusif dari ketiga kabupaten sasaran: alur penetapan status oleh Bupati, field laporan situasi kejadian, delegasi kewenangan ke nagari, Kelompok Siaga Bencana (gap #6).
-- [Undang-Undang Nomor 24 Tahun 2007 tentang Penanggulangan Bencana](https://jdih.esdm.go.id/common/dokumen-external/uu-24-2007.pdf) — Pasal 26–27 (Bab V, Hak dan Kewajiban Masyarakat): dasar hukum pelaporan warga bersifat informal, bukan kewajiban laporan terstruktur (bagian 3.1).
+- [Undang-Undang Nomor 24 Tahun 2007 tentang Penanggulangan Bencana](https://jdih.esdm.go.id/common/dokumen-external/uu-24-2007.pdf) — Pasal 33–56 (Bab VII, Tahapan): definisi & dasar hukum tiga tahap siklus penanggulangan bencana dan siapa berwenang menetapkan status darurat (bagian 1.0); Pasal 26–27 (Bab V, Hak dan Kewajiban Masyarakat): dasar hukum pelaporan warga bersifat informal, bukan kewajiban laporan terstruktur (bagian 3.1).
 - [Peraturan Menteri Komunikasi dan Informatika Nomor 10 Tahun 2016 tentang Layanan Nomor Tunggal Panggilan Darurat (112)](https://jdih.komdigi.go.id/produk_hukum/view/id/539/t/peraturan-menteri-komunikasi-dan-informatika-nomor-10-tahun-2016-tanggal-15-juli-2016) — Pasal 4 ayat 2 (7 kategori kejadian) & Pasal 15 ayat 2 huruf d (field minimal panggilan darurat: nomor, lokasi, waktu) — preseden nasional field minimal pelaporan warga langsung (bagian 3.1).

@@ -92,9 +92,9 @@ flowchart TB
 
 **Versi gambar mandiri (PNG, beri judul & penjelasan sendiri)** — untuk dibagikan di luar GitHub (presentasi, chat, media sosial), bukan sekadar bergantung pada rendering mermaid:
 
-![Peta Siklus Penanggulangan Bencana → Pengumpulan Data](../../dokumentasi-lokal/info-bencana/01-peta-siklus-bencana.png)
+![Peta Siklus Penanggulangan Bencana → Pengumpulan Data](images/01-peta-siklus-bencana.png)
 
-![Rantai Pelaporan Bencana — Tahap Tanggap Darurat](../../dokumentasi-lokal/info-bencana/02-rantai-pelaporan-tanggap-darurat.png)
+![Rantai Pelaporan Bencana — Tahap Tanggap Darurat](images/02-rantai-pelaporan-tanggap-darurat.png)
 
 Dasar hukum: **Peraturan BNPB Nomor 1 Tahun 2023 tentang Satu Data Bencana** (Pasal 4–5) menetapkan bahwa **Data Bencana** nasional terdiri dari empat kategori besar, masing-masing dengan sub-kategori wajib ("paling sedikit terdiri atas"):
 

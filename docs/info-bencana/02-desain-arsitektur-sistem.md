@@ -6,6 +6,8 @@
 
 **Diagram**: [Arsitektur Sistem & Integrasi: Alur Informasi Bencana](https://claude.ai/artifact/4cc6FDC5VzVufUcbH5Vhmk) — skema arsitektur internal (bagian 1–3) dan opsi integrasi sistem eksternal (bagian 6).
 
+![Arsitektur Sistem & Integrasi: Alur Informasi Bencana](images/arsitektur-sistem-integrasi.png)
+
 ## 1. Lanskap sistem
 
 Topologi yang jadi dasar desain ini (dikonfirmasi langsung oleh pemilik produk, bukan hasil riset eksternal):
@@ -111,6 +113,8 @@ Karena tidak ada sistem terpadu/API publik, jalur Koramil/Polsek dalam alur info
 Seluruh desain di bagian 1–6 di atas mengasumsikan OpenSID berjalan di **platform SiapPakai** (hosting multi-tenant) — platform inilah yang menyediakan database gabungan bersama per kabupaten, dan database gabungan itulah yang jadi prasyarat integrasi dengan OpenDK maupun OpenKab. Ini perlu dibedakan secara eksplisit dari skenario kedua: pengguna **OpenSID Premium** yang **self-hosted** — desa menjalankan instalasi OpenSID sendiri, di luar platform SiapPakai.
 
 **Diagram**: [OpenSID Premium (Self-Hosted): Integrasi Terbatas lewat InAWARE](https://claude.ai/artifact/M8BRuPzXdT5SBCxSNuVC2q) — skema kontras dengan diagram arsitektur bagian 1–6.
+
+![OpenSID Premium (Self-Hosted): Integrasi Terbatas lewat InAWARE](images/opensid-premium-self-hosted.png)
 
 | Aspek | SiapPakai (multi-tenant) | OpenSID Premium (self-hosted) |
 |---|---|---|

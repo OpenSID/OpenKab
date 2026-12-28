@@ -7,6 +7,10 @@
 **Diagram**: [Alur Informasi Bencana: Desa → Kecamatan → Kabupaten](https://claude.ai/artifact/2kvPrrHepuxomT5iDSk95N) — infografik pemangku kepentingan (tanpa aplikasi/sistem spesifik), memvisualkan bagian 2–7 di bawah.
 **Diagram (varian)**: [Alur Informasi Bencana + Sistem Pendukung](https://claude.ai/artifact/LwqNUENXy5jSDiAjMxhnaR) — diagram yang sama ditambah lapisan sistem/aplikasi yang diketahui dipakai di tiap titik, dan titik yang belum punya sistem digital terkonfirmasi (celah untuk OpenSID/OpenKab).
 
+![Alur Informasi Bencana: Desa → Kecamatan → Kabupaten](images/alur-info-bencana.png)
+
+![Alur Informasi Bencana + Sistem Pendukung yang Diketahui](images/alur-info-bencana-sistem.png)
+
 ## Ringkasan tingkat tinggi: dua alur yang berpotensi saling melengkapi
 
 Dari seluruh riset di bawah, informasi bencana di Indonesia pada dasarnya mengalir lewat **dua jalur yang berbeda karakter**, yang berpotensi saling berinteraksi dan melengkapi, bukan dua hal yang terpisah total:

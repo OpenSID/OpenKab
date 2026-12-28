@@ -6,6 +6,16 @@
 
 **Diagram & data interaktif**: [Statistik Bencana Indonesia 2023–2026: Dampak terhadap Desa](https://claude.ai/artifact/APLLPuVE7rhq1MY7ySYyCx) — versi visual (grafik batang, kartu statistik) dari data di dokumen ini, termasuk update 2026.
 
+<table><tr>
+<td><img src="images/statistik-bencana-01-hook-dampak-2025.png" width="360" alt="12,1 juta warga Indonesia terdampak & mengungsi akibat bencana alam di 2025"></td>
+<td><img src="images/statistik-bencana-02-tren-kejadian.png" width="360" alt="Tren jumlah kejadian bencana nasional 2023-2026"></td>
+</tr><tr>
+<td><img src="images/statistik-bencana-03-dampak-manusia-material.png" width="360" alt="Dampak manusia dan material akibat bencana 2023-2025"></td>
+<td><img src="images/statistik-bencana-04-desa-garis-depan.png" width="360" alt="Desa adalah garis depan bencana di Indonesia - 39,1% desa pernah mengalami bencana alam"></td>
+</tr></table>
+
+![Ini bukan teori — terjadi lagi persis setahun kemudian: studi kasus Sumatra November 2025 dan Desember 2026](images/statistik-bencana-05-studi-kasus-sumatra.png)
+
 ---
 
 ## Ringkasan eksekutif

@@ -8,6 +8,18 @@
 
 ---
 
+## Ringkasan Eksekutif
+
+**Fokus dokumen ini**: data yang dibutuhkan untuk **pelaporan kejadian bencana secara langsung/real-time** — dari warga/desa melapor, diverifikasi, sampai diteruskan ke dan ditindaklanjuti BPBD kabupaten. Ini kategori "Data saat tanggap darurat" di bagian 1 (8 sub-kategori resmi BNPB), dan inilah yang jadi prioritas desain `LaporanBencanaApiService` serta usulan skema di bagian 5.
+
+**Yang sengaja dijadikan pertimbangan sekunder** — dibahas untuk kelengkapan peta kebutuhan data, bukan untuk didesain/diimplementasikan di iterasi pertama:
+- **Data pra-bencana** (profil kerentanan desa, Form PD di bagian 2.1) dan **data pasca-bencana** (rehabilitasi-rekonstruksi, Jitupasna di bagian 2.3) — kedua fase ini beroperasi pada skala waktu yang jauh lebih lambat (minggu/bulan, bukan jam/hari) dan melibatkan proses/tim yang berbeda dari alur pelaporan kejadian.
+- **Pelaporan turunan terkait pendanaan/pembiayaan penanganan bencana** — termasuk laporan pertanggungjawaban Dana Desa ke Bupati/Kemendesa PDTT (bagian 2.4), kategori "Data Pembiayaan Penanggulangan Bencana" (bagian 1), dan taksiran kerugian Rp per kategori kerusakan (bagian 2.2 poin 4–7). Data ini **administratif/akuntabilitas**, bukan data yang dibutuhkan untuk mengetahui *bahwa* sebuah kejadian sedang terjadi dan *apa* yang dibutuhkan saat itu — itulah yang jadi tujuan utama fitur ini. Field-field ini tetap didokumentasikan (karena satu laporan kejadian bisa memicu keduanya) tapi tidak perlu menjadi bagian dari MVP skema "Laporan Bencana".
+
+**Implikasi untuk membaca dokumen ini**: bagian 1.1–1.3 (taksonomi, KIB, ambang batas), 2.2 poin 1–3 (identitas kejadian, kebutuhan, data korban), 2.2b (instrumen kaji cepat), dan baris-baris "wajib sejak tahap `baru`/`diverifikasi`/`diteruskan`" di tabel sintesis bagian 5 adalah inti yang paling relevan untuk implementasi awal. Bagian 2.1, 2.3, 2.4, dan baris "Taksiran kerugian Rp"/"Pertanggungjawaban Dana Desa" di bagian 5 boleh dianggap referensi untuk fase lanjutan.
+
+---
+
 ## 0. Cara membaca dokumen ini
 
 - Bagian 1–2 merangkum **kerangka data resmi BNPB** (bukan hasil rancangan kami) — ini baseline yang menjawab pertanyaan taksonomi di 02 bagian 4.

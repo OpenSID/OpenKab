@@ -3,14 +3,18 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\RefreshToken;
 use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -36,7 +40,7 @@ class AuthController extends Controller
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function login(Request $request)
+    public function login(Request $request): JsonResponse
     {
         $credential = $request->input('credential');
         
@@ -107,24 +111,45 @@ class AuthController extends Controller
 
         $user = User::where('email', $request['email'])->firstOrFail();
 
-        // Reset failed login attempts on successful login
-        $user->resetFailedLogins();
-        
-        // Clear rate limiter on successful login
-        RateLimiter::clear($this->throttleKey());
+        // Pencabutan token lama dan penerbitan token + refresh token baru harus berhasil bersama.
+        // Jika salah satu gagal, user tidak boleh kehilangan sesi lamanya tanpa mendapat sesi baru.
+        [$token, $refreshToken] = DB::transaction(function () use ($user, $request) {
+            // Revoke all existing tokens for this user
+            $user->tokens()->delete();
+            $user->refreshTokens()->delete();
 
-        // Delete existing tokens
-        $user->tokens->each(function ($token, $key) {
-            $token->delete();
+            // Create new access token with metadata
+            $newToken = $user->createToken('auth_token');
+
+            // Update token with metadata (IP, user agent, expiration)
+            $tokenModel = PersonalAccessToken::find($newToken->accessToken->id);
+            $tokenModel->forceFill([
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'expires_at' => now()->addMinutes(config('sanctum.token_lifetime')),
+            ]);
+            $tokenModel->save();
+
+            // Create refresh token
+            $refreshToken = RefreshToken::issue($user, $tokenModel->id, $request);
+
+            return [$newToken->plainTextToken, $refreshToken];
         });
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        RateLimiter::clear($this->throttleKey());
+        // Reset failed login attempts on successful login
+        $user->resetFailedLogins();                        
 
         return response()
             ->json([
                 'message' => 'Login Success',
-                'access_token' => $token,
-                'token_type' => 'Bearer',
+                'data' => [
+                    'access_token' => $token,
+                    'refresh_token' => $refreshToken,
+                    'token_type' => 'Bearer',
+                    'expires_in' => config('sanctum.token_lifetime') * 60, // in seconds
+                    'refresh_expires_in' => config('auth.refresh_token_lifetime_days', 30) * 86400, // sesuai masa berlaku yang dipakai saat menerbitkan
+                ],
             ]);
     }
 
@@ -133,7 +158,15 @@ class AuthController extends Controller
      */
     protected function logOut(Request $request)
     {
-        auth()->user()->tokens()->delete();
+        $user = auth()->user();
+
+        // Cabut juga seluruh refresh token agar tidak bisa dipakai menerbitkan access token baru.
+        $user->refreshTokens()->where('is_revoked', false)->update([
+            'is_revoked' => true,
+            'revoked_at' => now(),
+            'revoked_reason' => 'logout',
+        ]);
+        $user->tokens()->delete();
 
         return response()->json([
             'message' => 'Berhasil Log Out',
@@ -157,11 +190,25 @@ class AuthController extends Controller
         return "{$credential}|{$ip}|{$userAgent}";
     }
 
-    public function token()
+    public function token(): JsonResponse
     {
         $user = User::whereUsername('synchronize')->first();
-        $token = $user->createToken('auth_token', ['synchronize-opendk-create'])->plainTextToken;
+        $newToken = $user->createToken('auth_token', ['synchronize-opendk-create']);
+        
+        // Update token with metadata using forceFill
+        $tokenModel = PersonalAccessToken::find($newToken->accessToken->id);
+        $tokenModel->forceFill([
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'expires_at' => now()->addMinutes(config('sanctum.token_lifetime')),
+        ]);
+        $tokenModel->save();
 
-        return response()->json(['message' => 'Token Synchronize', 'access_token' => $token, 'token_type' => 'Bearer']);
+        return response()->json([
+            'message' => 'Token Synchronize',
+            'access_token' => $newToken->plainTextToken,
+            'token_type' => 'Bearer',
+            'expires_in' => config('sanctum.token_lifetime') * 60,
+        ]);
     }
 }

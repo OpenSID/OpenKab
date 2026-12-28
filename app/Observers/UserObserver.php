@@ -41,6 +41,15 @@ class UserObserver
             }
         });
 
+        // Perubahan password mencabut seluruh refresh token user, agar sesi lama tidak bisa diperpanjang lagi.
+        $user->refreshTokens()
+            ->where('is_revoked', false)
+            ->update([
+                'is_revoked' => true,
+                'revoked_at' => now(),
+                'revoked_reason' => 'password_changed',
+            ]);
+
         $user->oldPasswordHash = null;
     }
 }

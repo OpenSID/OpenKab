@@ -106,6 +106,28 @@ Karena tidak ditemukan aplikasi kecamatan yang relevan untuk diintegrasikan (PAT
 
 Karena tidak ada sistem terpadu/API publik, jalur Koramil/Polsek dalam alur informasi bencana (riset bagian 3 & 5: "jalur informal, lebih cepat") **tetap manual/informal untuk saat ini** — tidak direkomendasikan sebagai target integrasi teknis di v1. Jika diperlukan ke depan, pendekatannya institusional (hubungi Polri terkait BOS, TNI terkait rencana modernisasi pelaporan Babinsa), bukan pembangunan integrasi API.
 
+## 7. Skenario deployment: SiapPakai (multi-tenant) vs. OpenSID Premium (self-hosted)
+
+Seluruh desain di bagian 1–6 di atas mengasumsikan OpenSID berjalan di **platform SiapPakai** (hosting multi-tenant) — platform inilah yang menyediakan database gabungan bersama per kabupaten, dan database gabungan itulah yang jadi prasyarat integrasi dengan OpenDK maupun OpenKab. Ini perlu dibedakan secara eksplisit dari skenario kedua: pengguna **OpenSID Premium** yang **self-hosted** — desa menjalankan instalasi OpenSID sendiri, di luar platform SiapPakai.
+
+**Diagram**: [OpenSID Premium (Self-Hosted): Integrasi Terbatas lewat InAWARE](https://claude.ai/artifact/M8BRuPzXdT5SBCxSNuVC2q) — skema kontras dengan diagram arsitektur bagian 1–6.
+
+| Aspek | SiapPakai (multi-tenant) | OpenSID Premium (self-hosted) |
+|---|---|---|
+| Hosting | Platform multi-tenant SiapPakai | Instalasi mandiri per desa |
+| database gabungan | Ada — satu instance per kabupaten, dibagi antar desa di kabupaten yang sama | **Tidak ada** — tiap instalasi berdiri sendiri |
+| Aplikasi pelaporan warga | OpenSID + LayananDesa + KelolaDesa (semua terhubung ke database gabungan) | **Sama** — OpenSID Premium + LayananDesa + KelolaDesa semua tetap berfungsi penuh, tapi menunjuk ke **database OpenSID standalone** (satu per desa), bukan database gabungan |
+| Integrasi kecamatan (OpenDK) | Ada — baca langsung lewat API dari database gabungan (bagian 1–2) | **Tidak ada** — OpenDK juga bergantung pada database gabungan yang sama, yang tidak tersedia di mode ini |
+| Integrasi kabupaten (OpenKab) | Langsung — lewat `LaporanBencanaApiService` (bagian 2) | **Tidak langsung** — hanya lewat InAWARE (jalur yang sama dengan Opsi A/B di bagian 6.1); BPBD melihat laporan lewat akses InAWARE mereka sendiri, **bukan** lewat aplikasi OpenKab |
+
+**Implikasi penting**:
+
+1. Untuk desa self-hosted, **ketiga aplikasi pelaporan warga tetap berfungsi penuh** — OpenSID Premium, LayananDesa, maupun KelolaDesa. Bedanya hanya database tujuan: ketiganya menunjuk ke **database OpenSID standalone** milik desa tersebut (satu instalasi, satu database, berdiri sendiri), bukan ke database gabungan bersama. Warga/perangkat desa tidak kehilangan aplikasi apa pun dibanding skenario SiapPakai.
+2. Karena database-nya standalone (bukan database gabungan bersama per kabupaten), **OpenDK maupun OpenKab tidak bisa membaca database ini lewat API** — bukan karena aplikasinya hilang, melainkan karena prasyarat integrasinya (database gabungan yang dibagi) tidak terpenuhi di mode ini.
+3. Jalur ke kabupaten memakai mekanisme yang **sama persis** dengan Opsi A/B di bagian 6.1 (lewat PetaBencana.id atau push langsung ke InAWARE) — bedanya, untuk self-hosted ini **bukan jalur pelengkap**, melainkan **satu-satunya** jalur ke kabupaten (tidak ada jalur database-gabungan sebagai cadangan).
+4. **OpenKab (aplikasinya) tidak menerima laporan desa self-hosted secara langsung** — BPBD harus mengecek lewat akses InAWARE mereka yang terpisah. Ini berarti ada dua "kelas" pengalaman BPBD tergantung asal laporan: data dari desa SiapPakai muncul di OpenKab, data dari desa self-hosted hanya muncul di InAWARE. Ini **keterbatasan yang disadari**, bukan bug — perlu didokumentasikan dengan jelas ke pengguna BPBD.
+5. Kecamatan (OpenDK) **tidak mendapat apa pun** dari desa self-hosted — tidak ada jalur pengganti yang dipetakan untuk level ini.
+
 ## Sumber
 
 - [01-riset-sistem-dan-pemangku-kepentingan.md](01-riset-sistem-dan-pemangku-kepentingan.md) — riset pemangku kepentingan & sistem eksisting yang mendasari dokumen ini.

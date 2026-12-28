@@ -1,0 +1,365 @@
+# Kebutuhan Data: Pemangku Kepentingan dan Sistem dalam Alur Informasi Bencana
+
+**Tanggal**: 2026-12-28
+**Status**: Draft riset data (pra-spec) — lanjutan dari [01-riset-sistem-dan-pemangku-kepentingan.md](01-riset-sistem-dan-pemangku-kepentingan.md) (siapa saja pemangku kepentingannya) dan [02-desain-arsitektur-sistem.md](02-desain-arsitektur-sistem.md) (bagaimana sistem-sistem terhubung).
+**Konteks**: Dokumen 02 menyisakan beberapa pertanyaan desain terbuka — terutama soal taksonomi jenis/keparahan bencana (bagian 4, poin 3) dan skema field entitas "Laporan Bencana" (bagian 5). Dokumen ini menjawabnya dengan riset ke **standar data kebencanaan resmi BNPB** yang sudah ada, alih-alih merancang skema dari nol: untuk setiap pemangku kepentingan dan setiap sistem/aplikasi target, data apa saja yang mereka butuhkan untuk diisi, dibaca, atau diteruskan.
+
+**Temuan paling penting**: BNPB **sudah punya** standar data kejadian & dampak bencana yang matang, dipakai secara resmi oleh BPBD seluruh Indonesia selama lebih dari satu dekade (Perka BNPB No. 8/2011), dan baru-baru ini diperbarui mengikuti kebijakan **Satu Data Indonesia** (Peraturan BNPB No. 1/2023 tentang Satu Data Bencana). Ini berarti skema "Laporan Bencana" untuk OpenSID→OpenKab **sebaiknya tidak dirancang dari nol** — ia bisa (dan untuk kompatibilitas jangka panjang dengan DIBI, *sebaiknya*) menjadi superset/subset dari field yang sudah dibakukan BNPB, dengan lapisan metadata lifecycle (status verifikasi, siapa-mengisi-apa) yang memang genuinely baru dan perlu dirancang OpenKab sendiri.
+
+---
+
+## 0. Cara membaca dokumen ini
+
+- Bagian 1–2 merangkum **kerangka data resmi BNPB** (bukan hasil rancangan kami) — ini baseline yang menjawab pertanyaan taksonomi di 02 bagian 4.
+- Bagian 3 memetakan **kebutuhan data per pemangku kepentingan** (manusia/jabatan) — melanjutkan daftar pemangku kepentingan di 01.
+- Bagian 4 memetakan **kebutuhan data per sistem/aplikasi** (OpenSID, OpenKab, PetaBencana.id, dst.) — melanjutkan topologi sistem di 02 bagian 1.
+- Bagian 5 mensintesis keduanya jadi **usulan skema field "Laporan Bencana"** — ini draft awal untuk `LaporanBencanaApiService`, bukan keputusan final.
+- Bagian 6 mencatat gap dan pertanyaan yang masih perlu divalidasi ke BPBD/BNPB langsung.
+
+---
+
+## 1. Kerangka data resmi BNPB: empat kategori sepanjang siklus bencana
+
+Dasar hukum: **Peraturan BNPB Nomor 1 Tahun 2023 tentang Satu Data Bencana** (Pasal 4–5) menetapkan bahwa **Data Bencana** nasional terdiri dari empat kategori besar, masing-masing dengan sub-kategori wajib ("paling sedikit terdiri atas"):
+
+| Kategori (Pasal 4) | Kapan dikumpulkan | Sub-kategori wajib (Pasal 5) |
+|---|---|---|
+| **Data prabencana** | Saat tidak terjadi bencana / ada potensi | Data ancaman · Data kerentanan · Data kapasitas · Data keterpaparan · Data program & kegiatan pengurangan risiko bencana |
+| **Data saat tanggap darurat** | Bersifat sementara ("dinamis"), selama kondisi darurat | Data kejadian bencana · Data kebutuhan · Data akibat terhadap manusia · Data kerusakan & kerugian sosial-ekonomi · Data kerusakan & kerugian prasarana/sarana vital · Data kerusakan & kerugian rumah · Data kerusakan & kerugian pelayanan dasar · Data aset & layanan penanganan kedaruratan |
+| **Data pascabencana** | Dari kegiatan rehabilitasi & rekonstruksi | Data dampak manusia · dampak sosial · dampak ekonomi · dampak prasarana/sarana vital · dampak perumahan · dampak pelayanan dasar · dampak warisan budaya · dampak lingkungan · program & kegiatan pemulihan |
+| **Data Pembiayaan Penanggulangan Bencana** | Sepanjang siklus | Biaya pencegahan/PRB/mitigasi/kesiapsiagaan · biaya tanggap kedaruratan · biaya pemulihan · biaya pemerintahan umum/pendidikan/riset |
+
+**Implikasi langsung untuk desain OpenSID→OpenKab**: fitur Laporan Bencana yang sedang dirancang **hampir seluruhnya berada di kategori kedua** ("Data saat tanggap darurat") — delapan sub-kategori itulah yang jadi kandidat utama field skema "Laporan Bencana". Kategori pra-bencana (profil kerentanan desa) dan pasca-bencana (Jitupasna/rehab-rekon) relevan untuk *fase lanjutan* fitur ini, bukan untuk MVP pelaporan real-time desa→BPBD. Kategori "Data Pembiayaan" belum ditemukan formulir detailnya di sumber manapun yang diriset — kemungkinan masih berupa kerangka kebijakan, belum operasional (lihat bagian 6).
+
+### 1.1 Taksonomi jenis bencana resmi (13 jenis, 3 klasifikasi, kode 3-digit)
+
+Sumber: *Juklak Standar Data Kejadian dan Dampak Bencana* (turunan Peraturan BNPB No. 1/2023). Ini **taksonomi yang sudah dibakukan secara nasional** — menjawab langsung pertanyaan desain terbuka di 02 bagian 4 poin 3 ("taksonomi jenis & tingkat keparahan bencana: pakai yang sudah ada atau buat baru").
+
+| Klasifikasi | Kode | Jenis bencana | Nama kejadian (sub-jenis) |
+|---|---|---|---|
+| Bencana alam | 101 | Banjir | Banjir rob, banjir bandang, banjir & tanah longsor, banjir drainase/selokan, banjir waduk, banjir genangan, tanggul jebol |
+| Bencana alam | 102 | Tanah longsor | Longsor, gerakan tanah |
+| Bencana alam | 103 | Gelombang pasang & abrasi | Gelombang pasang, abrasi pantai |
+| Bencana alam | 104 | Cuaca ekstrem | Puting beliung, angin kencang, angin topan, hujan es, siklon tropis, suhu udara ekstrem |
+| Bencana alam | 105 | Kekeringan | Kekeringan meteorologis, hidrologis, pertanian |
+| Bencana alam | 106 | Kebakaran hutan & lahan | Kebakaran hutan, lahan, lahan gambut |
+| Bencana alam | 107 | Gempabumi | Gempa tektonik, vulkanik, gempabumi runtuhan |
+| Bencana alam | 108 | Tsunami | Seismogenik, nonseismik, lokal, regional, jarak jauh, meteorologi, mikrotsunami |
+| Bencana alam | 109 | Erupsi gunung api | Awan panas guguran, awan panas, banjir lahar, hujan abu vulkanik, gas vulkanik beracun |
+| Bencana nonalam | 201 | Epidemi & wabah penyakit | Wabah penyakit, epidemi |
+| Bencana nonalam | 202 | Kebakaran gedung & permukiman | — |
+| Bencana nonalam | 203 | Gagal teknologi | Kegagalan industri, kecelakaan industri |
+| Bencana sosial | 301 | Konflik sosial | Konflik sosial, teror, kerusuhan sosial |
+
+**Rekomendasi**: skema "Laporan Bencana" OpenSID→OpenKab memakai **kode 3 digit ini langsung** sebagai `jenis_bencana_kode` (bukan membuat enum sendiri), dengan subset yang relevan untuk desa — realistisnya 101, 102, 103, 104, 105, 106, 107 (hidrometeorologi + gempa, sesuai [00-statistik-bencana-dan-urgensi.md](00-statistik-bencana-dan-urgensi.md) yang menunjukkan >99% kejadian adalah hidrometeorologi). Kode 108/109 (tsunami/gunung api) relevan hanya untuk desa pesisir/sekitar gunung api tertentu; 201–301 (nonalam/sosial) kemungkinan di luar skop fitur ini untuk v1.
+
+### 1.2 Kode Identitas Bencana (KIB) — 16 digit
+
+Format: `[2 digit kode provinsi][2 digit kode kabupaten/kota][3 digit kode jenis bencana][8 digit tanggal YYYYMMDD][1 digit index]`
+
+Aturan tambahan:
+- Jika satu kejadian berdampak di >1 kabupaten/kota, kode wilayah mengikuti **lokasi episentrum** (atau wilayah terdampak terdekat, jika episentrum di laut).
+- Jika satu kejadian melibatkan >1 jenis bencana, ditentukan **satu jenis kejadian utama**.
+- Satu kejadian pada hari sama namun jam berbeda, di wilayah berbeda dalam **satu kabupaten/kota yang sama**, dihitung sebagai satu kejadian (dibedakan lewat digit index).
+- Penentuan kode wilayah untuk kasus ambigu (episentrum di laut, dll.) dilakukan oleh **Pusat Data, Informasi, dan Komunikasi Kebencanaan (Pusdatinkom BNPB)** melalui verifikasi — bukan oleh BPBD daerah sendiri.
+
+**Implikasi desain**: KIB baru bisa di-assign setelah kejadian **dikonfirmasi sebagai "kejadian bencana" resmi** (lihat ambang batas di 1.3), dan idealnya di-generate/divalidasi di level yang punya visibilitas lintas-kabupaten (BPBD atau BNPB), bukan otomatis oleh OpenSID di level desa. Laporan desa yang belum lolos ambang batas realistisnya **belum punya KIB** — ini jadi salah satu pembeda status lifecycle (lihat bagian 5).
+
+### 1.3 Ambang batas kejadian bencana — kapan laporan jadi "kejadian" resmi
+
+Sebuah peristiwa dihitung sebagai "kejadian bencana" (layak dicatat secara resmi/masuk DIBI) jika penyebabnya salah satu dari 13 jenis di atas **dan** memenuhi *minimal satu* dari kriteria berikut:
+
+1. ≥1 orang meninggal dunia;
+2. ≥50 orang terkena dampak/luka/mengungsi;
+3. ≥5 unit rumah dan/atau bangunan fasilitas publik rusak;
+4. ≥1 hektar lahan terdampak;
+5. ada permintaan Pemerintah Daerah untuk bantuan nasional; atau
+6. ada penetapan status keadaan darurat bencana.
+
+**Ini jawaban konkret untuk pertanyaan terbuka #3 di 02 bagian 4** (taksonomi tingkat keparahan) — bukan skala keparahan subjektif (ringan/sedang/berat), melainkan **ambang batas biner** (ya/tidak sebuah peristiwa "dihitung"). Implikasinya untuk desain lifecycle: laporan dari desa yang **tidak** memenuhi ambang batas ini tetap sah dan berguna secara operasional (mis. butuh bantuan logistik lokal), tapi secara administratif **bukan** "kejadian bencana" yang akan mendapat KIB atau masuk rekap DIBI. Perlu keputusan desain: apakah OpenKab menampilkan keduanya (dengan flag `memenuhi_ambang_batas: true/false`), atau hanya mem-forward yang memenuhi ambang batas ke BPBD.
+
+### 1.4 Peran Produsen Data vs Walidata — pusat dan daerah
+
+| Peran | Pusat | Daerah |
+|---|---|---|
+| **Produsen Data** (menghasilkan data sesuai tugas/kewenangan) | Unit kerja di lingkungan BNPB | **BPBD provinsi/kabupaten/kota** |
+| **Walidata** (mengumpulkan, memeriksa, mengelola, menyebarluaskan data dari Produsen Data) | **Pusdatinkom BNPB** | Walidata Bencana daerah (diatur per ketentuan satu-data-daerah masing-masing) |
+
+Tugas Produsen Data (Pasal 10 Peraturan BNPB No. 1/2023) yang relevan untuk integrasi teknis:
+- Melaksanakan pengumpulan, pengolahan, analisis, penyajian, dan **penyimpanan** data.
+- Melaksanakan standar interoperabilitas data & memakai Kode Referensi/Data Induk yang sudah ditetapkan (bukan membuat kode sendiri).
+- **Menyampaikan data kepada Walidata** sesuai Standar Data dan Metadata yang berlaku.
+
+**Implikasi desain**: dalam arsitektur OpenSID→OpenKab, **BPBD kabupaten/kota adalah Produsen Data daerah** — bukan OpenKab atau Pemda secara umum. Ini menegaskan kembali rekomendasi di 02 bagian 4 poin 4 (hak akses write sebaiknya terikat ke peran/jabatan BPBD, bukan OPD lain), sekaligus memberi jalur formal: *jika* ke depan OpenKab ingin benar-benar menyalurkan data ke DIBI (bukan hanya baca read-only lewat CKAN seperti saat ini — lihat 02 bagian 6), jalurnya adalah **BPBD selaku Produsen Data mengirim ke Walidata (Pusdatinkom BNPB)**, mengikuti Forum Satu Data Bencana (rapat koordinasi 2×/tahun, Pasal 12) — bukan proses submission otomatis API, setidaknya sejauh yang ditemukan dalam regulasi ini.
+
+### 1.5 Data dinamis vs statis — kadens pelaporan
+
+- **Data dinamis**: data kejadian yang masih berubah sesuai perkembangan selama tanggap darurat. **Disampaikan minimal 1× sehari**, atau sesuai kesepakatan Pos Komando Penanganan Darurat Bencana.
+- **Data statis**: data yang sudah tidak berubah (final), disampaikan ke Walidata **sesuai periode yang ditentukan** (bulanan/triwulan/semester/tahunan) — ini proses verifikasi oleh BPBD provinsi/kabupaten/kota berkoordinasi dengan OPD terkait.
+
+**Implikasi desain**: field laporan bencana OpenKab butuh pembeda `is_final`/`status_verifikasi` yang selaras — laporan yang masih berjalan (dinamis) bisa diperbarui berkali-kali dengan jejak riwayat (bukan overwrite), baru "dibekukan" jadi data statis setelah proses verifikasi selesai.
+
+---
+
+## 2. Formulir/instrumen resmi per tahap (field-level)
+
+Bagian ini merangkum isi formulir resmi yang ditemukan — field-level, bukan ringkasan tujuan — untuk tiap tahap siklus bencana di atas.
+
+### 2.1 Pra-bencana — Formulir Profil Daerah (Form PD, Perka BNPB No. 8/2011)
+
+Formulir ini **lebih tua** dari kerangka Satu Data Bencana 2023 dan belum menggunakan istilah "ancaman/kerentanan/kapasitas/keterpaparan" — tapi isinya tumpang tindih signifikan dengan kategori "Data prabencana" yang baru. Field yang dicakup:
+
+- **Geografis**: letak (lintang/bujur, tinggi dpl), luas wilayah, batas wilayah, geologi, klimatologi, geomorfologi, topografi, fisiografi, stratigrafi, kondisi tanah, hidrologi.
+- **Tata guna lahan**: uraian, luas (ha), proporsi (%).
+- **Gunung api**: nama, tipe, nama/jumlah kawah, lokasi (LS/BT), tinggi dpl, jarak ke kab/kota terdekat, status aktif/nonaktif, sejarah letusan.
+- **DAS (Daerah Aliran Sungai)**: nama sungai, hulu, muara, daerah aliran (kecamatan), karakteristik/kondisi.
+- **Danau**: nama, lokasi, luas, kondisi lingkungan.
+- **Jalan**: ruas, status (nasional/provinsi/kab), panjang, lebar, permukaan, kondisi.
+- **Jembatan**: nama, status, panjang/lebar, konstruksi, kondisi, koordinat.
+- **Cakupan air bersih**: PAM, PMA, PAH, sumur gali, sumur pompa tangan — per kecamatan.
+- **Irigasi**: jenis, panjang saluran, jumlah bendungan/pintu air.
+- **Listrik**: sumber energi, daya tersambung (kva) per kecamatan.
+- **Telekomunikasi**: jumlah sambungan telepon, jumlah tower per kecamatan.
+- **Demografi**: jumlah penduduk per kelompok usia (0–4 s.d. >24 tahun) × jenis kelamin, per kecamatan.
+- **Sarana pendidikan**: jumlah bangunan TK/SLB/SD-MI/SMP-MTs/SMA-SMK-MA/PT per kecamatan.
+- **Bandar udara & pelabuhan**: kelas, panjang landasan/dermaga, sarana-prasarana.
+- **Sarana kesehatan**: RS, Puskesmas, Pustu (SDM, sarana, prasarana, logistik, peralatan).
+- **Sarana peribadatan**: jumlah masjid/gereja/pura/wihara/lainnya per kecamatan.
+- **Ketersediaan sumber daya**: logistik (pangan/sandang/logistik lain/paket kematian — dengan daftar item sangat rinci, mis. per jenis bahan pangan), peralatan, SDM (relawan, nakes, TNI/Polri, SAR, desa siaga).
+
+**Relevansi untuk OpenSID→OpenKab**: field ini **bukan** data yang diisi saat kejadian — ini data latar yang idealnya sudah tersedia *sebelum* bencana terjadi, dan bisa dipakai OpenKab sebagai konteks (mis. menampilkan "desa X: akses jalan Y dalam kondisi rusak ringan sebelum bencana" di samping laporan kejadian). Mengisi form ini secara penuh untuk tiap desa adalah pekerjaan besar tersendiri, di luar skop MVP; kemungkinan hanya subset kecil (demografi dasar, fasilitas kesehatan/pendidikan/peribadatan) yang relevan untuk ditarik dari data OpenSID yang sudah ada (data desa dasar sudah ada di OpenSID untuk keperluan lain).
+
+### 2.2 Tanggap darurat — Formulir Data Kejadian dan Dampak Bencana (standar terbaru)
+
+Ini formulir **paling relevan** untuk fitur Laporan Bencana — field persis yang dipakai BPBD sebagai Produsen Data saat ini (per Juklak turunan Satu Data Bencana 2023), terdiri dari 8 kelompok field:
+
+**1) Data kejadian bencana**
+`jenis_bencana` · `nama_kejadian` · `tanggal_kejadian` (tgl/bln/thn) · `waktu_kejadian` · `lokasi` (provinsi, kabupaten/kota, kecamatan, kelurahan/desa) · `koordinat` (longitude, latitude) · `penyebab_bencana` · `kronologis` · `deskripsi` · `sumber` (informan) · `kondisi_mutakhir` · `status_keadaan_darurat` · `upaya_penanganan` · `dokumentasi` (foto/video) · `sebaran_dampak` · `kode_identitas_bencana` (KIB, diisi setelah lolos ambang batas).
+
+**2) Data kebutuhan**
+`dana` · `sumber_daya_manusia` · `sarana_prasarana` · `logistik` · `peralatan` — masing-masing deskriptif (jenis + jumlah), bukan angka tunggal.
+
+**3) Data akibat terhadap manusia** (tabel bersilang: kategori korban × kelompok usia × jenis kelamin)
+Kategori korban: **meninggal, hilang, luka/sakit, terdampak, mengungsi**. Kelompok usia: anak-anak (0–17 th), dewasa (18–59 th), lansia (≥60 th) — masing-masing dipecah L/P, plus total. *(Catatan: kerangka kaji cepat 2022 — lihat 2.2b di bawah — memecah lebih detail lagi sampai ke bayi/balita/ibu hamil/disabilitas, jadi field ini sebaiknya mendukung breakdown granular opsional.)*
+
+**4) Data kerusakan & kerugian sosial-ekonomi**
+Per kategori — **sawah, lahan, kebun, hutan, kolam** (luas dalam ha + taksiran kerugian Rp), **kios/toko, pabrik** (jumlah unit rusak berat/sedang/ringan/terendam + taksiran kerugian).
+
+**5) Data kerusakan & kerugian prasarana/sarana vital**
+Jaringan air bersih/minum, jaringan listrik, jaringan telekomunikasi, jaringan irigasi, jaringan jalan (km) & jembatan (unit RB/RS/RR), jaringan transportasi (pelabuhan/bandara/terminal/stasiun), sarana pengisian bahan bakar umum — masing-masing + taksiran kerugian Rp.
+
+**6) Data kerusakan & kerugian rumah**
+`rumah_rusak_berat` / `rusak_sedang` / `rusak_ringan` / `terendam` (unit) + taksiran kerugian.
+
+**7) Data kerusakan & kerugian pelayanan dasar**
+Rumah ibadat, fasilitas kesehatan, satuan pendidikan, kantor, pasar — masing-masing unit RB/RS/RR/terendam + taksiran kerugian.
+
+**8) Data aset & layanan penanganan kedaruratan**
+Uraian barang yang dipakai untuk melayani penanganan darurat (bebas teks).
+
+### 2.2b Instrumen Kaji Cepat (Format-1/2, Perka BNPB No. 3/2022)
+
+Dipakai **TRC PB kabupaten/kota** (bukan desa) sebagai bagian verifikasi lapangan BPBD, dengan dua varian: **Format-1 (siaga darurat)** untuk bencana *slow-onset* (bisa diamati perkembangannya), dan **Format-2 (tanggap darurat)** untuk kejadian yang sudah terjadi. Field tambahan yang **tidak** ada di formulir standar 2.2 di atas, tapi relevan untuk desain field verifikasi BPBD:
+
+- **Kelompok rentan** dipecah jauh lebih granular: bayi (0–11 bulan), balita (12–59 bulan), anak-anak (5–17 th), lansia (≥60 th), ibu hamil, ibu menyusui, disabilitas, orang sakit — ditambah "kelompok khusus": ODGJ, wanita usia subur (WUS).
+- **Jumlah KK** (bukan hanya jumlah jiwa) terancam/terdampak/mengungsi.
+- **Informasi kesehatan wilayah**: cakupan imunisasi bayi, data endemisitas penyakit menular, fasilitas kesehatan yang masih berfungsi (dengan kapasitas tempat tidur & BOR/*bed occupation rate*), kebutuhan pos kesehatan & tenaga kesehatan.
+- **Kebutuhan logistik granular per kategori**: air bersih (liter, standar 15 liter/orang/hari), jamban (standar 1:20 orang), pangan (standar 2.100 kkal + 50gr protein/orang/hari), nonpangan (selimut, alas tidur, pakaian dewasa/anak, paket bayi), shelter (gedung/tenda).
+- **Ketersediaan peta jalur evakuasi** & **akses menuju lokasi** (hambatan, alternatif jalan, estimasi waktu tempuh).
+- **Potensi bencana ikutan/susulan**.
+- **Status siaga/tanggap darurat**: rekomendasi eksplisit ya/tidak + perkiraan lama waktu status berlaku — field ini yang jadi dasar keputusan Bupati menetapkan status darurat (lihat 02 bagian 4 poin 1 & bagian 3.7 di bawah).
+
+**Timeline wajib** (relevan untuk SLA notifikasi OpenKab):
+- Kaji cepat: **≤1×24 jam** sejak info diterima dari masyarakat/relawan/petugas lokal.
+- Laporan awal hasil kaji cepat: **≤1×24 jam** sejak tim tiba di lokasi.
+- Laporan lanjutan: **≤3×24 jam** sejak tim tiba di lokasi.
+
+**Susunan TRC minimal**: ketua tim + anggota kompeten bidang kesehatan, sosial, infrastruktur, pengelolaan data-informasi, logistik-peralatan, dan tenaga pendukung.
+
+### 2.3 Pasca-bencana — Jitupasna/PDNA (Perka BNPB No. 15/2011)
+
+Fase rehabilitasi-rekonstruksi, 12 formulir (F01–F12), jauh lebih granular dan **per sektor**: perumahan, pendidikan, kesehatan, perlindungan sosial, ekonomi produktif, infrastruktur, lintas sektor. Tiap sektor formulirnya berisi: jumlah unit rusak (berat/sedang/ringan) × kepemilikan (negeri/swasta), harga satuan kerusakan, biaya pembersihan puing, estimasi kebutuhan pemulihan sementara (mis. untuk pendidikan: jumlah sekolah darurat yang dibutuhkan; untuk kesehatan: jumlah tenaga kesehatan bantuan, biaya pemulasaraan jenazah). Formulir 06 bahkan turun ke **level rumah tangga** (survei livelihood pasca-bencana: sumber nafkah sebelum/sesudah, kebutuhan pemulihan ekonomi, perlindungan perempuan & anak).
+
+**Relevansi untuk OpenSID→OpenKab**: fase ini terjadi **minggu/bulan setelah** kejadian, dijalankan tim gabungan lintas-OPD (bukan BPBD sendirian), dan granularitasnya jauh melebihi kebutuhan pelaporan real-time desa→BPBD. **Di luar skop MVP** — dicatat di sini untuk kelengkapan peta kebutuhan data, dan sebagai potensi fase lanjutan (mis. jika OpenKab suatu saat ingin menyediakan data awal untuk proses Jitupasna, field kerusakan rumah/fasilitas dari Laporan Bencana tanggap-darurat bisa jadi input awal sebelum verifikasi detail per sektor).
+
+---
+
+## 3. Kebutuhan data per pemangku kepentingan
+
+Melanjutkan pemetaan pemangku kepentingan di [01](01-riset-sistem-dan-pemangku-kepentingan.md) bagian 2–5, berikut kebutuhan data konkret tiap pihak — field apa yang mereka **isi** (↑) dan field apa yang mereka **butuh baca** (↓).
+
+### 3.1 Warga (pelapor awal, informal)
+
+| Arah | Data |
+|---|---|
+| ↑ Isi (minimal, informal) | Jenis kejadian yang dilihat/dialami (bebas teks/pilihan sederhana) · lokasi (titik GPS atau alamat/RT-RW) · waktu · foto/video (jika ada) · deskripsi singkat · kontak pelapor |
+| ↓ Baca | Status laporan sendiri (diterima/diverifikasi/ditindaklanjuti) — ini keluhan transparansi yang eksplisit disebut di riset 01 bagian 1 |
+
+Warga **tidak** mengisi field teknis (KIB, kode jenis bencana resmi, taksiran kerugian Rp) — itu pekerjaan verifikasi aparat desa/BPBD. Field warga murni deskriptif, mendekati skema PetaBencana.id (lihat 4.5).
+
+### 3.2 RT/RW/Satlinmas/Satgas Destana (konsolidasi tingkat dusun)
+
+| Arah | Data |
+|---|---|
+| ↑ Isi | Rekap jumlah laporan warga per RT/RW · estimasi awal KK/jiwa terdampak · kondisi akses jalan lokal · kebutuhan mendesak yang teramati langsung (evakuasi, logistik darurat) |
+| ↓ Baca | Instruksi/arahan dari Kepala Desa atau Pusdalops jika ada |
+
+Gap riset (dicatat di 01 bagian 3): belum ada sumber yang menegaskan apakah Satlinmas/Satgas Destana mengisi form terstruktur apa pun saat ini, atau sekadar melapor lisan ke Kepala Desa. Untuk v1, kemungkinan pihak ini **tidak** jadi pengguna langsung OpenSID/LayananDesa/KelolaDesa — datanya masuk lewat Kepala Desa/operator sebagai perantara.
+
+### 3.3 Kepala Desa/Sekdes/operator OpenSID (verifikasi & pelaporan resmi desa)
+
+Ini **pengguna utama** sisi desa — field yang perlu diisi mendekati penuh **Formulir Data Kejadian dan Dampak Bencana** (2.2), minus bagian yang jelas-jelas domain BPBD (taksiran kerugian Rp per sektor, KIB):
+
+| Arah | Data |
+|---|---|
+| ↑ Isi | Jenis bencana (dari 13 kode BNPB) · tanggal/waktu kejadian · lokasi (otomatis: desa ybs, + dusun/RT-RW jika relevan) · koordinat · kronologis & deskripsi · kondisi cuaca saat pelaporan · **data korban per kategori** (meninggal/hilang/luka berat/luka ringan/mengungsi/terdampak) dipecah usia & jenis kelamin, idealnya termasuk kelompok rentan (bayi/balita/lansia/ibu hamil/disabilitas) sesuai kerangka kaji cepat · **kerusakan rumah** (RB/RS/RR/terendam, jumlah unit) · **kerusakan fasilitas desa** (kantor desa, sekolah, tempat ibadah, faskes tingkat desa) · **kondisi akses** (jalan/jembatan desa, masih bisa dilalui atau tidak) · **jumlah pengungsi** & lokasi pengungsian (jika ada) · **kebutuhan mendesak** (logistik, air bersih, tenaga, evakuasi) · **upaya yang sudah dilakukan** di tingkat desa · dokumentasi foto/video |
+| ↓ Baca | Status tindak lanjut dari BPBD/Pusdalops · instruksi/rekomendasi dari BPBD jika ada |
+
+Ini juga titik tempat **status lifecycle berubah** dari "baru" (dari warga) menjadi "diverifikasi" (02 bagian 4 poin 1) — operator OpenSID yang menegaskan laporan warga sudah dicek dan menambahkan detail resmi.
+
+### 3.4 Camat/Kasi Trantib (kecamatan — notifikasi paralel, SPM, program Kencana)
+
+| Arah | Data |
+|---|---|
+| ↑ Isi | Ringkasan kondisi lintas-desa di kecamatan tersebut (agregasi, bukan input baru) · catatan koordinasi lintas-desa jika ada |
+| ↓ Baca | Semua laporan dari desa-desa di kecamatannya (visibilitas read, untuk SPM sub-urusan Bencana & kesadaran situasi — lihat 01 bagian 5) · agregasi jumlah korban/kerusakan per kecamatan |
+
+Sesuai rekomendasi 01 bagian 5, kecamatan **diberi tahu paralel**, bukan jadi gerbang wajib — jadi field kecamatan di sini bersifat *read + ringkasan*, bukan proses approval/verifikasi tambahan.
+
+### 3.5 Pusdalops-PB / BPBD Kabupaten (Produsen Data, TRC kaji cepat)
+
+Pihak dengan kebutuhan data **paling lengkap** — mencakup seluruh 8 kategori Formulir Data Kejadian & Dampak Bencana (2.2) ditambah instrumen kaji cepat granular (2.2b):
+
+| Arah | Data |
+|---|---|
+| ↑ Isi (hasil verifikasi/kaji cepat TRC, melengkapi laporan desa) | **Taksiran kerugian Rp** per kategori kerusakan (sosek, prasarana vital, rumah, pelayanan dasar) · **KIB** (setelah lolos ambang batas, 1.3) · rekomendasi status siaga/tanggap darurat + perkiraan durasi · kebutuhan sumber daya tervalidasi (dana/SDM/sarana/logistik/peralatan: tersedia vs diperlukan vs kekurangan) · data bantuan masuk (dalam/luar negeri: tanggal, jenis, jumlah, nilai) · data relawan yang dimobilisasi · potensi bencana susulan |
+| ↓ Baca | **Semua laporan desa** di kabupaten tersebut (baru & terverifikasi) · agregasi lintas-desa/kecamatan · status tindak lanjut masing-masing laporan |
+
+Ini peran **Produsen Data daerah** secara formal (1.4) — satu-satunya pihak yang berwenang menyampaikan data ke Walidata (Pusdatinkom BNPB)/DIBI secara resmi. Permission `laporan-bencana-write` di OpenKab (02 bagian 2) paling masuk akal dipegang pihak ini.
+
+### 3.6 OPD lintas sektor (Dinsos, Dinkes, Dinas PU, Satpol PP, Dinas Kominfo)
+
+Melanjutkan 01 bagian 4 — kebutuhan data per OPD, dipetakan ke kategori resmi di 2.2:
+
+| OPD | Data yang dibutuhkan (subset dari Laporan Bencana) |
+|---|---|
+| **Dinas Sosial** | Data korban *by name by address* (meninggal/hilang/mengungsi) untuk penyaluran bantuan · lokasi & kapasitas pengungsian · data kelompok rentan di pengungsian (demografi granular 2.2b) — relevan untuk penentuan jenis bantuan |
+| **Dinas Kesehatan** | Data korban luka/sakit · fasilitas kesehatan yang masih berfungsi + kapasitas (BOR) · kebutuhan tenaga kesehatan & obat-obatan · potensi wabah pasca-bencana |
+| **Dinas PU/PUPR** | Kerusakan & kerugian prasarana/sarana vital (jalan, jembatan, irigasi, jaringan air/listrik) · status akses wilayah (terisolasi/tidak) — **ini persis titik yang menurut temuan Ombudsman (01 bagian 1) tidak sinkron dengan BPBD**, jadi field ini krusial untuk konsistensi lintas-instansi |
+| **Satpol PP** | Status evakuasi & ketertiban umum — data operasional, bukan data korban/kerusakan |
+| **Dinas Kominfo** | Ringkasan untuk komunikasi publik (bukan data mentah) — relevan jika dashboard OpenKab juga menyediakan tampilan publik |
+
+Rekomendasi desain (konsisten dengan 02 bagian 4 poin 4): OPD-OPD ini butuh **akses baca** (bukan tulis) ke subset Laporan Bencana yang relevan dengan domainnya — bukan role tulis terpisah, agar data tetap satu sumber kebenaran sesuai rekomendasi "satu data" Ombudsman.
+
+### 3.7 Bupati/Sekda (keputusan status darurat)
+
+| Arah | Data |
+|---|---|
+| ↑ Isi | Keputusan resmi (SK penetapan status darurat/siaga/transisi pemulihan) — bukan data lapangan, melainkan output keputusan |
+| ↓ Baca | **Kesimpulan & rekomendasi** dari laporan kaji cepat TRC (2.2b: rekomendasi status ya/tidak + perkiraan durasi) · ringkasan agregat seluruh kabupaten (bukan detail per-laporan) |
+
+### 3.8 BNPB/Walidata pusat (DIBI, agregasi nasional)
+
+| Arah | Data |
+|---|---|
+| ↑ Terima (dari BPBD selaku Produsen Data daerah) | Data kejadian & dampak bencana versi final/statis, dengan KIB, sesuai Standar Data & Metadata (1.4) |
+| ↓ Sebar | Data agregat nasional (DIBI, dipakai untuk analisis tren — lihat [00-statistik-bencana-dan-urgensi.md](00-statistik-bencana-dan-urgensi.md)) |
+
+Sejauh riset 02 bagian 6, jalur ini **masih manual/institusional** (lewat Forum Satu Data Bencana, rapat koordinasi), bukan API submission otomatis — jadi OpenKab saat ini hanya **konsumen** data DIBI (read-only via CKAN), bukan penyumbang data ke DIBI secara teknis.
+
+---
+
+## 4. Kebutuhan data per sistem/aplikasi target
+
+Melanjutkan topologi sistem di [02](02-desain-arsitektur-sistem.md) bagian 1.
+
+### 4.1 OpenSID / LayananDesa / KelolaDesa (desa)
+
+- **LayananDesa** (warga): subset minimal — field 3.1 (jenis, lokasi, waktu, foto, deskripsi, kontak). Form sederhana, mobile-first (sesuai rekomendasi 01 bagian 7: hindari aplikasi baru, pakai yang sudah dipakai warga).
+- **OpenSID / KelolaDesa** (perangkat desa): field penuh 3.3 — form verifikasi & pelaporan resmi, idealnya di admin OpenSID yang sudah dipakai Kepala Desa/operator sehari-hari (bukan aplikasi terpisah, konsisten dengan 01 bagian 7).
+- Ketiganya baca/tulis ke **database gabungan** yang sama (02 bagian 1) — bukan database terpisah per aplikasi.
+
+### 4.2 Skema "Laporan Bencana" di database gabungan
+
+Lihat usulan skema lengkap di bagian 5 — di sini dicatat prinsip desainnya: skema ini **net new** (02 bagian 3), didefinisikan di database gabungan (bukan di OpenKab, konsisten dengan pola arsitektur `*ApiService` yang sudah ada), dan field-nya memetakan ke 2.2 (Formulir Data Kejadian & Dampak Bencana) sebagai baseline + lapisan metadata lifecycle.
+
+### 4.3 OpenDK (kecamatan)
+
+Read-only lewat API (02 bagian 1) — field yang relevan terbatas pada 3.4 (ringkasan/agregasi lintas-desa di kecamatan tersebut). Tidak ada kebutuhan tulis khusus untuk OpenDK dalam fitur ini.
+
+### 4.4 OpenKab (kabupaten/BPBD dashboard)
+
+Kebutuhan data paling luas — gabungan 3.5 (BPBD/Pusdalops, lewat `LaporanBencanaApiService`) + 3.6 (visibilitas lintas-OPD) + 3.7 (ringkasan untuk Bupati/Sekda). Field tambahan **khusus OpenKab** (bukan dari standar BNPB, murni kebutuhan UX aplikasi):
+- Status lifecycle (`baru` → `diverifikasi` → `diteruskan` → `ditindaklanjuti` → `selesai`, 02 bagian 4 poin 1).
+- Log riwayat perubahan status (siapa mengubah, kapan) — untuk akuntabilitas, menjawab keluhan Ombudsman soal transparansi (01 bagian 1).
+- Flag `memenuhi_ambang_batas` (1.3) untuk membedakan laporan operasional biasa vs kejadian bencana resmi ber-KIB.
+- View agregat per desa/kecamatan (dashboard), bukan hanya daftar laporan individual.
+
+### 4.5 PetaBencana.id (forwarding eksternal — field mapping & gap)
+
+Skema PetaBencana.id (didapat dari dokumentasi resmi) jauh **lebih sempit** dari standar BNPB:
+
+| Field PetaBencana.id | Tipe | Mapping dari Laporan Bencana OpenKab |
+|---|---|---|
+| `disaster_type` | string, salah satu dari 6 hazard: flood, earthquake, extreme wind, forest fire, haze, volcano | Subset dari 13 kode BNPB — **gap**: tidak ada longsor, kekeringan, tsunami, gagal teknologi, konflik sosial sebagai kategori native di PetaBencana.id |
+| `location` | lat/lng (EPSG:4326) | `koordinat` |
+| `created_at` | ISO 8601 | `tanggal_kejadian` + `waktu_kejadian` |
+| `text` / `title` | string bebas | `deskripsi` / `kronologis` |
+| `image_url` / `image_id` | string | `dokumentasi` |
+| `card_data.report_type` + atribut spesifik hazard (mis. `flood_depth` dalam cm, dengan band Minor <70 / Moderate 70–150 / Severe >150) | bervariasi per hazard | **Tidak ada padanan langsung** di skema BNPB — field severity PetaBencana.id (flood_depth, structureFailure, accessabilityFailure, dll.) perlu dipetakan manual per jenis bencana jika ingin forward data ke sana |
+
+**Gap penting**: PetaBencana.id **tidak punya field untuk data korban** (meninggal/luka/mengungsi) atau kerusakan rumah/infrastruktur dalam skema laporannya — platform ini dirancang untuk peta sebaran titik kejadian real-time (terutama banjir), bukan rekap dampak. Jika OpenKab meneruskan data ke PetaBencana.id (02 bagian 6.1 Opsi B), yang terkirim realistisnya hanya **lokasi + jenis + deskripsi + foto** — bukan data korban/kerusakan yang jadi nilai tambah utama laporan desa terverifikasi. Ini pertimbangan penting: jalur PetaBencana.id melengkapi *visibilitas lokasi kejadian*, bukan pengganti data lengkap yang tetap perlu tersimpan di database gabungan/OpenKab.
+
+### 4.6 InAWARE (eksternal, black-box)
+
+Tidak ada skema publik yang ditemukan (02 bagian 6.1) — field mapping belum bisa dirancang sampai ada konfirmasi dari BNPB/PDC soal format data yang diterima (jika ada jalur tulis sama sekali).
+
+### 4.7 DIBI (pelaporan ke pusat, potensi masa depan)
+
+Field yang selama ini diakses OpenKab dari DIBI (02 bagian 6, lewat CKAN read-only) sudah sesuai skema agregat per-provinsi (dipakai untuk statistik di [00](00-statistik-bencana-dan-urgensi.md)). Jika ke depan ingin **menyumbang** data (bukan hanya membaca), field yang perlu disiapkan adalah skema penuh 2.2 + KIB — tapi jalurnya institusional (1.4), bukan API submission.
+
+---
+
+## 5. Usulan awal skema field "Laporan Bencana" (sintesis — draft, bukan final)
+
+Berikut draft pengelompokan field, mengikuti 2.2 sebagai baseline standar BNPB, ditambah metadata lifecycle yang genuinely baru untuk OpenKab. Status "wajib di tahap" memakai lifecycle yang diusulkan di 02 bagian 4 poin 1.
+
+| Kelompok field | Contoh field | Diisi oleh | Wajib sejak tahap |
+|---|---|---|---|
+| **Identitas kejadian** | jenis_bencana_kode (13 kode BNPB), tanggal/waktu kejadian, lokasi (desa/kec otomatis dari akun), koordinat, deskripsi, kronologis, penyebab | Warga (dasar) → dilengkapi operator desa | `baru` |
+| **Dokumentasi** | foto/video | Warga / operator desa | `baru` |
+| **Data korban** | meninggal/hilang/luka berat/luka ringan/mengungsi/terdampak × usia × jenis kelamin, + kelompok rentan (bayi/balita/lansia/ibu hamil/disabilitas) | Operator desa (verifikasi) | `diverifikasi` |
+| **Kerusakan tingkat desa** | rumah (RB/RS/RR/terendam), fasilitas desa (kantor desa, sekolah, tempat ibadah, faskes), kondisi akses jalan/jembatan desa | Operator desa (verifikasi) | `diverifikasi` |
+| **Kebutuhan mendesak** | logistik, air bersih, tenaga, evakuasi, shelter (deskriptif) | Operator desa, dilengkapi TRC | `diverifikasi` → `diteruskan` |
+| **Taksiran kerugian Rp** | per kategori (sosek, prasarana vital, rumah, pelayanan dasar) | BPBD/TRC (kaji cepat) | `diteruskan` |
+| **Status & rekomendasi darurat** | status siaga/tanggap darurat (ya/tidak), perkiraan durasi, KIB (jika lolos ambang batas) | BPBD (kaji cepat) | `diteruskan` → `ditindaklanjuti` |
+| **Sumber daya & bantuan** | kebutuhan vs tersedia vs kekurangan (dana/SDM/sarana/logistik/peralatan), bantuan masuk (tanggal/jenis/jumlah/nilai), relawan dimobilisasi | BPBD | `ditindaklanjuti` |
+| **Metadata lifecycle (khusus OpenKab, bukan standar BNPB)** | status (baru/diverifikasi/diteruskan/ditindaklanjuti/selesai), is_final (dinamis/statis), memenuhi_ambang_batas, riwayat perubahan status (siapa/kapan), pelapor_id, diverifikasi_oleh, diteruskan_ke | Sistem (otomatis) + aktor terkait | Semua tahap |
+
+**Catatan penting**: tabel ini adalah **sintesis awal**, bukan kontrak API final — field detail per kategori (mis. rincian "kerugian sosial-ekonomi" per sawah/kebun/kolam di 2.2) kemungkinan terlalu granular untuk v1 dan perlu diputuskan mana yang benar-benar dibutuhkan MVP vs mana yang bisa menyusul di iterasi berikutnya.
+
+---
+
+## 6. Gap dan pertanyaan terbuka
+
+1. **Siapa assign KIB?** Regulasi menyebut penentuan kode wilayah untuk kasus ambigu dilakukan Pusdatinkom BNPB (pusat) — belum jelas apakah BPBD kabupaten/kota bisa assign KIB sendiri untuk kasus yang tidak ambigu, atau semua KIB harus lewat verifikasi pusat. Ini memengaruhi apakah field KIB bisa diisi langsung oleh OpenKab atau harus menunggu konfirmasi BNPB.
+2. **Flag ambang batas**: apakah OpenKab perlu secara eksplisit menandai laporan yang tidak memenuhi ambang batas (1.3) sebagai kategori terpisah ("laporan operasional" vs "kejadian bencana resmi"), atau cukup satu linimasa dengan field boolean? Ini keputusan UX, bukan keputusan teknis semata.
+3. **Data Pembiayaan Penanggulangan Bencana** (kategori ke-4 di Peraturan BNPB No. 1/2023, bagian 1) — tidak ditemukan formulir/instrumen detail di sumber manapun yang diriset. Kemungkinan kategori ini masih berupa kerangka kebijakan yang belum punya turunan teknis operasional. Di luar skop v1, tapi perlu dicatat sebagai kategori resmi yang eksis.
+4. **Granularitas kelompok rentan**: standar 2.2 (Formulir Data Kejadian & Dampak Bencana) hanya memecah korban sampai anak-anak/dewasa/lansia, sedangkan instrumen kaji cepat 2022 (2.2b) memecah jauh lebih detail (bayi/balita/ibu hamil/menyusui/disabilitas/ODGJ/WUS). Perlu diputuskan level mana yang dipakai di form desa (OpenSID) — breakdown penuh mungkin terlalu berat untuk operator desa mengisi saat darurat, breakdown standar mungkin kurang untuk kebutuhan Dinas Sosial/Kesehatan (3.6).
+5. **Kepmen Desa PDTT No. 71/2021** (Panduan Penanganan Bencana di Desa) **belum berhasil diakses** dalam riset ini maupun riset 01 (host `jdih.kemendesa.go.id` menolak koneksi dari dua percobaan terpisah) — dokumen ini kemungkinan berisi detail resmi soal struktur pelaporan desa (Satgas/Kepala Desa) dan penggunaan Dana Desa untuk tanggap darurat yang relevan langsung untuk desain field & alur persetujuan OpenSID. **Perlu diperoleh lewat jalur lain** (salinan manual, portal JDIH alternatif) sebelum desain field final.
+6. **Peraturan BNPB Nomor 7 Tahun 2012** (Pengelolaan Data dan Informasi, cikal bakal DIBI) — juga belum berhasil diakses (host BPBD Garut tidak bisa di-resolve). Kemungkinan sudah digantikan sebagian oleh Peraturan BNPB No. 1/2023 (Satu Data Bencana) yang dipakai di dokumen ini, tapi perlu konfirmasi apakah masih ada ketentuan teknis DIBI spesifik di dalamnya yang belum tercakup kerangka 2023.
+7. **Validasi ke BPBD kabupaten sasaran langsung**: seluruh field di atas berasal dari regulasi/pedoman nasional — belum dikonfirmasi apakah praktik aktual BPBD kabupaten sasaran (mis. Agam, Pasaman Barat, Tanah Datar — lihat 01 bagian 8 pertanyaan #1) benar-benar memakai formulir ini persis, atau ada modifikasi lokal (per Perbup masing-masing).
+
+---
+
+## Sumber
+
+- [01-riset-sistem-dan-pemangku-kepentingan.md](01-riset-sistem-dan-pemangku-kepentingan.md), [02-desain-arsitektur-sistem.md](02-desain-arsitektur-sistem.md) — dasar pemangku kepentingan & arsitektur yang dilanjutkan dokumen ini.
+- [Peraturan Kepala BNPB Nomor 8 Tahun 2011 tentang Standardisasi Data Kebencanaan](https://ppid.acehprov.go.id//assets/uploads/3lE1/informasi-publik/obD7/Perka%20BNPB%208-2011%20Standarisasi%20Data%20kebencanaan.pdf) — Form PD/KB/RR (bagian 2.1, 2.2, 2.3).
+- *Juklak Standar Data Kejadian dan Dampak Bencana* (turunan Peraturan BNPB No. 1/2023), diakses via [indonesia.unfpa.org](https://indonesia.unfpa.org/sites/default/files/pub-pdf/juklak_standar_data_kejadian_dan_dampak_bencana.pdf) — taksonomi 13 jenis bencana, KIB, ambang batas, Formulir Data Kejadian & Dampak Bencana (bagian 1, 2.2).
+- [Peraturan BNPB Nomor 1 Tahun 2023 tentang Satu Data Bencana](https://indonesia.unfpa.org/sites/default/files/pub-pdf/peraturan_bnpb_nomor_1_tahun_2023.pdf) — empat kategori data, peran Produsen Data/Walidata, Forum Satu Data Bencana (bagian 1).
+- [Petunjuk Pelaksanaan Pengkajian Cepat pada Keadaan Darurat Bencana, Nomor 3 Tahun 2022](https://bpbd.sukabumikota.go.id/wp-content/uploads/2023/03/SALINAN-Petunjuk-Pelaksanaan-Pengkajian-Cepat-pada-Keadaan-Darurat-Bencana.pdf) — Format-1 s.d. 6, timeline kaji cepat, susunan TRC (bagian 2.2b).
+- [Pedoman Pengkajian Kebutuhan Pasca Bencana (Jitupasna), Peraturan Kepala BNPB Nomor 15 Tahun 2011](https://bnpb.go.id/storage/app/media/uploads/migration/pubs/27.pdf) — Formulir 01–12 (bagian 2.3).
+- Dokumentasi API PetaBencana.id: [Open API](https://docs.petabencana.id/routes), [feeds](https://docs.petabencana.id/master-1/routes/feeds), [crowdsourced reports](https://docs.petabencana.id/master-1/routes/crowdsourced-reports), [Authenticated API](https://docs.petabencana.id/authenticated-api), [kartu laporan](https://docs.petabencana.id/authenticated-api/kartu-laporan), [supported hazards](https://docs.petabencana.id/master-1/general/supported-hazards) — bagian 4.5.
+- BNPB DIBI (`data.bnpb.go.id`, CKAN API) — dipakai sebelumnya untuk [00-statistik-bencana-dan-urgensi.md](00-statistik-bencana-dan-urgensi.md); konteks skema agregat di bagian 4.7.
+- **Belum berhasil diakses** (dicatat sebagai gap, bagian 6): [Kepmen Desa PDTT No. 71/2021](https://jdih.kemendesa.go.id/public/documents//8d2ea3b3-8a46-4ce6-8142-4cce1ff59d54Kepmen_No_71_Tahun_2021_Panduan_Penanganan_Bencana_di_Desa.pdf) (host menolak koneksi), [Peraturan Kepala BNPB No. 7/2012](https://infolaras.bpbd.garutkab.go.id/wp-content/uploads/2022/03/perka-no-7-tahun-2012-tentang-pengelolaan-data-dan-informasi-2109.pdf) (host tidak bisa di-resolve dari dua lingkungan jaringan berbeda).

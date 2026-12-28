@@ -73,6 +73,7 @@ use App\Http\Controllers\StatistikPanganController;
 use App\Http\Controllers\StatistikPapanController;
 use App\Http\Controllers\StatistikPendidikanController;
 use App\Http\Controllers\StatistikProdeskelController;
+use App\Http\Controllers\KatalogDataController;
 use App\Http\Controllers\StatistikSandangController;
 use App\Http\Controllers\StatistikSenibudayaController;
 use App\Http\Controllers\SuplemenController;
@@ -459,6 +460,11 @@ Route::middleware(['auth', 'teams_permission', 'password.expiry', 'password.weak
             ->get('statistik', [StatistikProdeskelController::class, 'index'])
             ->name('prodeskel.statistik');
     });
+
+    // Satu Data: Katalog Metadata Dataset
+    Route::middleware('permission:katalog-data-read')
+        ->get('katalog-data', [KatalogDataController::class, 'index'])
+        ->name('katalog-data.index');
 
     Route::get('/suplemen', [SuplemenController::class, 'index'])->name('suplemen');
     Route::get('/suplemen/form', [SuplemenController::class, 'form'])->name('suplemen.create');

@@ -213,3 +213,9 @@ Breadcrumbs::for('downloads.edit', function (BreadcrumbTrail $trail, $id) {
 Breadcrumbs::for('prodeskel.statistik', function (BreadcrumbTrail $trail) {
     $trail->push('Statistik Prodeskel', route('prodeskel.statistik'));
 });
+
+Breadcrumbs::for('katalog-data.index', function (BreadcrumbTrail $trail) {
+    $trail->push('Satu Data', '#');
+    $trail->push('Katalog Metadata', route('katalog-data.index'));
+});
+

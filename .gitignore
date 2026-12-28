@@ -39,7 +39,8 @@ graphify-out
 docs/*
 !docs/info-bencana/
 /dokumentasi-lokal/
-specs/
+specs/*
+!specs/2508-pelaporan-warga-tanggap-darurat/
 .opencode/
 .gemini/
 .specify/

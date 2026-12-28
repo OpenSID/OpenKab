@@ -128,6 +128,12 @@ final class Modul extends Enum
                     'url' => 'laporan/desa-aktif',
                     'permission' => 'laporan-desa-aktif',
                 ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Skor Kualitas Data',
+                    'url' => 'kualitas-data',
+                    'permission' => 'laporan-desa-aktif',
+                ],
             ],
         ],
         [

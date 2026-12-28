@@ -17,6 +17,27 @@
         {{-- @include('dasbor.statistik_penduduk') --}}
         <div class="card rounded-0 border-0 shadow-none col-12">
             <div class="card-body">
+                <h5>Perlu Perhatian — Desa Skor Kualitas Kurang / Sinkronisasi Lama</h5>
+                @if ($peringatan->isEmpty())
+                    <p class="text-muted mb-0">Tidak ada desa yang perlu perhatian saat ini, atau data sinkronisasi belum tersedia.</p>
+                @else
+                    <ul class="list-unstyled mb-2">
+                        @foreach ($peringatan as $item)
+                            <li>
+                                <strong>{{ $item['nama_desa'] }}</strong> ({{ $item['nama_kecamatan'] }})
+                                — skor <strong>{{ $item['skor'] }}</strong> ({{ $item['status'] }})
+                                @if ($item['sinkron_lama'])
+                                    <span class="badge badge-warning">Sinkronisasi terakhir: {{ $item['perubahan_terakhir'] }}</span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+                <a href="{{ route('kualitas-data.index') }}" class="btn btn-sm btn-outline-primary">Lihat Skor Kualitas Data</a>
+            </div>
+        </div>
+        <div class="card rounded-0 border-0 shadow-none col-12">
+            <div class="card-body">
                 @include('dasbor.peta')
             </div>
         </div>

@@ -12,6 +12,8 @@
             <div class="col-lg-12">
                 @include('common.alerts')
 
+                @include('settings.info-sistem')
+
                 @include('settings.opensid')
 
                 <div class="card card-outline card-primary">

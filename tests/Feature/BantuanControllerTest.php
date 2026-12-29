@@ -20,6 +20,16 @@ class BantuanControllerTest extends BaseTestCase
     }
 
     #[Test]
+    public function it_shows_correct_jumlah_peserta_column_header()
+    {
+        $response = $this->get(route('bantuan'));
+
+        $response->assertStatus(200);
+        $response->assertSee('<th>Jumlah Peserta</th>', false);
+        $response->assertDontSee('Jumlah Peseerta');
+    }
+
+    #[Test]
     public function it_can_access_bantuan_detail()
     {
         $response = $this->get(route('bantuan.detail', ['id' => 1]));

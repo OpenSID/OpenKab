@@ -122,13 +122,10 @@ class MenuListener
         // tambahkan menu dari group
         $user = auth()->user();
         if ($user) {
+            // Menu Data Presisi selalu ditampilkan tanpa memeriksa ketersediaan
+            // modul di OpenSID (issue #1006). Pengecekan modul di LoginListener
+            // dipertahankan karena prodeskel_enabled masih dipakai tempat lain.
             $menuTeam = $user->team->first()?->menu_order ?? $user->team->first()?->menu;
-            $presisiEnabled = session('presisi_enabled', false);
-            if (! $presisiEnabled) {
-                $menuTeam = collect($menuTeam)->filter(function ($item) {
-                    return ($item['permission'] ?? '') !== 'datapresisi';
-                })->values()->all();
-            }
 
             foreach ($menuTeam ?? [] as $menu) {
                 $event->menu->add($menu);

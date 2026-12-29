@@ -15,6 +15,11 @@ class ApiProxyService
 
     protected $cacheTtl;
 
+    /**
+     * Kunci registri berisi daftar kunci cache yang ditulis proxy ini.
+     */
+    protected string $cacheRegistryKey = 'api_proxy_registry';
+
     public function __construct()
     {
         $apiKey = Setting::where('key', 'database_gabungan_api_key')->first()?->value ?? '';
@@ -65,6 +70,7 @@ class ApiProxyService
 
         if ($useCache) {
             Cache::put($cacheKey, $response, $this->cacheTtl);
+            $this->registerCacheKey($cacheKey, $endpoint);
         }
 
         return $response;
@@ -98,6 +104,7 @@ class ApiProxyService
 
         if ($useCache) {
             Cache::put($cacheKey, $response, $this->cacheTtl);
+            $this->registerCacheKey($cacheKey, $endpoint);
         }
 
         return $response;
@@ -110,14 +117,70 @@ class ApiProxyService
     {
         $cacheKey = $this->buildCacheKey($endpoint, $params);
         Cache::forget($cacheKey);
+
+        $keys = $this->registeredCacheKeys();
+
+        if (array_key_exists($cacheKey, $keys)) {
+            unset($keys[$cacheKey]);
+            $this->storeRegistry($keys);
+        }
     }
 
     /**
-     * Clear all cache
+     * Hapus semua cache respons proxy yang tercatat di registri.
+     *
+     * Sengaja tidak memakai Cache::flush() agar cache lain (artikel, sektor,
+     * rate limiter, dll.) tetap utuh (#1342). Cache tag tidak dipakai karena
+     * driver file/database tidak mendukungnya.
      */
     public function clearAllCache(): void
     {
-        Cache::flush();
+        $cacheKeys = array_keys($this->registeredCacheKeys());
+
+        if ($cacheKeys !== []) {
+            try {
+                Cache::deleteMultiple($cacheKeys);
+            } catch (\Throwable) {
+                foreach ($cacheKeys as $cacheKey) {
+                    Cache::forget($cacheKey);
+                }
+            }
+        }
+
+        Cache::forget($this->cacheRegistryKey);
+    }
+
+    /**
+     * Catat kunci cache proxy agar dapat dihapus selektif.
+     */
+    protected function registerCacheKey(string $cacheKey, string $endpoint): void
+    {
+        $keys = $this->registeredCacheKeys();
+        $keys[$cacheKey] = $endpoint;
+
+        $this->storeRegistry($keys);
+    }
+
+    /**
+     * @return array<string, string> peta kunci cache => endpoint
+     */
+    protected function registeredCacheKeys(): array
+    {
+        $keys = Cache::get($this->cacheRegistryKey, []);
+
+        return is_array($keys) ? $keys : [];
+    }
+
+    protected function storeRegistry(array $keys): void
+    {
+        if ($keys === []) {
+            Cache::forget($this->cacheRegistryKey);
+
+            return;
+        }
+
+        // Registri harus hidup minimal selama entri yang dicatatnya.
+        Cache::put($this->cacheRegistryKey, $keys, max((int) $this->cacheTtl, 86400));
     }
 
     /**

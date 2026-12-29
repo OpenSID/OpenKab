@@ -210,3 +210,6 @@ Breadcrumbs::for('downloads.edit', function (BreadcrumbTrail $trail, $id) {
     $trail->parent('downloads.index');
     $trail->push($item);
 });
+Breadcrumbs::for('prodeskel.statistik', function (BreadcrumbTrail $trail) {
+    $trail->push('Statistik Prodeskel', route('prodeskel.statistik'));
+});

@@ -342,6 +342,19 @@ final class Modul extends Enum
             ],
         ],
         [
+            'text' => 'Prodeskel',
+            'icon' => 'fa fa-seedling',
+            'permission' => 'prodeskel',
+            'submenu' => [
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Statistik Komoditas',
+                    'url' => 'prodeskel/statistik',
+                    'permission' => 'prodeskel-statistik',
+                ],
+            ],
+        ],
+        [
             'text' => 'SOTK',
             'icon' => 'fa fa-tags',
             'permission' => 'organisasi',
@@ -518,6 +531,12 @@ final class Modul extends Enum
                     'icon' => 'far fa-fw fa-circle',
                     'text' => 'Aplikasi',
                     'url' => 'pengaturan/settings',
+                    'permission' => 'pengaturan-settings',
+                ],
+                [
+                    'icon' => 'far fa-fw fa-circle',
+                    'text' => 'Image Proxy',
+                    'url' => 'pengaturan/image-proxy',
                     'permission' => 'pengaturan-settings',
                 ],
                 [

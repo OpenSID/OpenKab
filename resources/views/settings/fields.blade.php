@@ -23,6 +23,11 @@
             )->class('form-control')->attribute('required') !!}
         @break
 
+        @case('image_proxy')
+            {!! Html::label('Nilai:', 'value') !!}
+            <p class="form-control-plaintext">Dikelola melalui menu Pengaturan &gt; Image Proxy.</p>
+        @break
+
         @default
             {!! Html::label('Nilai:', 'value') !!}
             {!! Html::text('value', old('value', $setting->value ?? ''))->class('form-control')->attribute('required')->attribute('maxlength', 255) !!}

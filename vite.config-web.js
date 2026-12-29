@@ -14,6 +14,10 @@ export default defineConfig({
             input: [
                 'resources/sass/web.scss',
                 'resources/js/web.js',
+                'resources/css/web/openkab.css',
+                'resources/js/web/main.js',
+                'resources/css/costume/admin.css',
+                'resources/js/costume/admin.js',
             ],
             refresh: true,
         }),

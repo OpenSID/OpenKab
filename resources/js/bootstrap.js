@@ -17,7 +17,7 @@ import 'moment/min/moment.min';
 import './jsvalidation.min';
 
 // Load select2 (import via CJS bridge to avoid Rollup CJS detection issues)
-import select2Factory from './select2-bridge';
+import select2Factory from './select2-bridge.cjs';
 if (typeof select2Factory === 'function') select2Factory(window, $);
 
 window.isEmpty = _.isEmpty;

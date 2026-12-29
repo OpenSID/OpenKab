@@ -16,7 +16,7 @@
 <script src="https://cdn.datatables.net/2.0.7/js/dataTables.min.js"></script>
 <script src="{{ asset('assets/plugins/chart.js/chart.umd.js') }}"></script>
 <script src="{{ asset('assets/plugins/chart.js/chartjs-plugin-datalabels.js') }}"></script>
-<script src="{{ asset('assets/costume/js/admin.js') }}"></script>
+<script src="{{ asset(vite_manifest_path('resources/js/costume/admin.js', 'build-web')) }}"></script>
 
 <!-- Highcharts JS -->
 <script src="{{ asset('assets/plugins/select2/select2.min.js') }}"></script>

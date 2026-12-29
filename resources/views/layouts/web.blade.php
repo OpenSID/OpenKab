@@ -21,7 +21,7 @@
     @vite('resources/sass/web.scss', 'build-web')
 
     <!-- Template Stylesheet -->
-    <link href="{{ asset('web/css/openkab.css') }}" rel="stylesheet">
+    @vite('resources/css/web/openkab.css', 'build-web')
     @stack('styles')
 </head>
 
@@ -42,8 +42,8 @@
     <script defer src="{{ asset('web/lib/wow/wow.min.js') }}"></script>
     <script defer src="{{ asset('web/lib/owlcarousel/owl.carousel.min.js') }}"></script>
     <!-- Template Javascript -->
-    <script defer src="{{ asset('assets/costume/js/admin.js') }}"></script>
-    <script defer src="{{ asset('web/js/main.js') }}"></script>
+    <script defer src="{{ asset(vite_manifest_path('resources/js/costume/admin.js', 'build-web')) }}"></script>
+    @vite('resources/js/web/main.js', 'build-web')
     @stack('scripts')
     @stack('js')
 </body>

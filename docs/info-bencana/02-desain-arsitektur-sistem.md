@@ -17,11 +17,11 @@ Topologi yang jadi dasar desain ini (dikonfirmasi langsung oleh pemilik produk, 
 | Desa | **OpenSID** | Aplikasi web desa (sudah ada) — bisa dipakai untuk administrasi **maupun** pelaporan warga langsung; warga tidak harus lewat LayananDesa |
 | Desa | **LayananDesa** (mobile) | Aplikasi untuk **warga** — termasuk pelaporan kejadian |
 | Desa | **KelolaDesa** (mobile) | Aplikasi untuk **perangkat desa** — verifikasi & konsolidasi laporan |
-| Desa → semua di atas | **database gabungan** | Database multi-tenant bersama, **satu instance per kabupaten**, dibaca/ditulis oleh OpenSID + LayananDesa + KelolaDesa |
+| Desa → semua di atas | **database gabungan** | Database multi-tenant bersama, dibaca/ditulis oleh OpenSID + LayananDesa + KelolaDesa — **lingkupnya tergantung model deployment, bukan selalu satu instance per kabupaten** (lihat catatan di bawah dan bagian 7) |
 | Kecamatan | **OpenDK** | Membaca dari database gabungan (lewat API) |
 | Kabupaten (Pemda) | **OpenKab** | Membaca dari database gabungan (lewat API) |
 
-Catatan penting: karena **database gabungan adalah instance per kabupaten** (bukan satu instance nasional multi-tenant lintas kabupaten), tidak ada masalah isolasi data lintas-tenant yang perlu didesain — lingkup OpenKab (satu kabupaten) **sudah otomatis** sama dengan lingkup database gabungan yang ia akses.
+**Catatan penting — dikoreksi** (lihat Clarifications di `specs/2508-pelaporan-warga-tanggap-darurat/spec.md`, sesi 2026-12-31): asumsi awal dokumen ini adalah "database gabungan = instance per kabupaten, jadi lingkup OpenKab otomatis sama dengan lingkup database gabungan" — ini **hanya benar untuk deployment di server Diskominfo**. Di server **OpenDesa SiapPakai**, satu instance database gabungan dapat melayani desa-desa tenant **lintas kabupaten/kota sekaligus**. Implikasi: isolasi data per kabupaten **tidak** bisa diasumsikan otomatis dari lingkup database gabungan — setiap pemanggil (OpenKab, OpenDK) **wajib memfilter eksplisit** berdasarkan `kabupaten_id` di setiap panggilan API (lihat FR-013 di spec 2508 untuk contoh konkret OpenKab). Bagian 7 di bawah membedakan skenario deployment dari sisi lain (SiapPakai vs. self-hosted); koreksi ini spesifik soal *lingkup tenant di dalam* skenario SiapPakai itu sendiri.
 
 ## 2. Pola arsitektur yang direkomendasikan: ikuti pola "API Satu Data" yang sudah ada
 
@@ -45,7 +45,7 @@ Alasan memilih pola ini daripada mendesain pola baru: mengurangi risiko desain (
 
 | Pertanyaan | Jawaban | Implikasi desain |
 |---|---|---|
-| Lingkup tenant database gabungan | **Per-kabupaten** (bukan nasional) | Tidak perlu desain isolasi data lintas-kabupaten; permission di OpenKab cukup dibatasi per-role, tidak perlu per-tenant |
+| Lingkup tenant database gabungan | **Tergantung model deployment** (bukan selalu 1:1 — **dikoreksi**, lihat catatan bagian 1): 1:1 per kabupaten di server Diskominfo, tapi bisa lintas kabupaten/kota di server OpenDesa SiapPakai | Isolasi data per kabupaten **wajib** difilter eksplisit (`kabupaten_id`) di setiap panggilan API — **tidak** bisa diasumsikan otomatis dari lingkup database gabungan; permission di OpenKab tetap cukup per-role, tapi query ke database gabungan sendiri tetap perlu filter per-tenant |
 | Skema insiden/pengaduan existing? | **Tidak ada — net new** | Skema "Laporan Bencana" perlu didesain dari nol (lihat bagian 4) |
 | Cara OpenDK/OpenKab akses database gabungan | **Lewat API layer**, bukan koneksi DB langsung | Konfirmasi pola `*ApiService` di atas adalah pendekatan yang tepat, bukan sekadar asumsi |
 
@@ -119,7 +119,7 @@ Seluruh desain di bagian 1–6 di atas mengasumsikan OpenSID berjalan di **platf
 | Aspek | SiapPakai (multi-tenant) | OpenSID Premium (self-hosted) |
 |---|---|---|
 | Hosting | Platform multi-tenant SiapPakai | Instalasi mandiri per desa |
-| database gabungan | Ada — satu instance per kabupaten, dibagi antar desa di kabupaten yang sama | **Tidak ada** — tiap instalasi berdiri sendiri |
+| database gabungan | Ada — dibagi antar desa di kabupaten yang sama; **bisa juga melayani desa lintas kabupaten/kota sekaligus** tergantung server (Diskominfo: 1:1 per kabupaten; OpenDesa SiapPakai: bisa lintas kabupaten — lihat koreksi di bagian 1) | **Tidak ada** — tiap instalasi berdiri sendiri |
 | Aplikasi pelaporan warga | OpenSID + LayananDesa + KelolaDesa (semua terhubung ke database gabungan) | **Sama** — OpenSID Premium + LayananDesa + KelolaDesa semua tetap berfungsi penuh, tapi menunjuk ke **database OpenSID standalone** (satu per desa), bukan database gabungan |
 | Integrasi kecamatan (OpenDK) | Ada — baca langsung lewat API dari database gabungan (bagian 1–2) | **Tidak ada** — OpenDK juga bergantung pada database gabungan yang sama, yang tidak tersedia di mode ini |
 | Integrasi kabupaten (OpenKab) | Langsung — lewat `LaporanBencanaApiService` (bagian 2) | **Tidak langsung** — hanya lewat InAWARE (jalur yang sama dengan Opsi A/B di bagian 6.1); BPBD melihat laporan lewat akses InAWARE mereka sendiri, **bukan** lewat aplikasi OpenKab |

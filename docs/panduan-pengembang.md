@@ -4,13 +4,14 @@ Panduan ini untuk siapa pun yang baru mulai mengembangkan OpenKab secara lokal: 
 lalu alat tambahan (Speckit) yang dipakai untuk fitur baru. Untuk topik yang lebih spesifik,
 lihat dokumen terpisah yang dirujuk di tiap bagian.
 
-## Alur kontribusi: kapan wajib PR, kapan boleh langsung ke `rilis-dev`
+## Alur kontribusi: kapan wajib PR, dan kapan boleh merge begitu CI hijau
 
-`rilis-dev` adalah branch pengembangan aktif (base default untuk PR di repo ini).
+`rilis-dev` adalah branch pengembangan aktif (base default untuk PR di repo ini). **Tidak pernah**
+`git push` langsung ke `rilis-dev` — baik untuk kode maupun dokumentasi/test. Semuanya lewat PR;
+bedanya hanya pada syarat merge-nya:
 
-**Perubahan kode WAJIB lewat Pull Request** — tidak pernah `git push` langsung ke `rilis-dev`.
-"Kode" di sini berarti apa pun yang mengubah perilaku aplikasi: `app/`, `routes/`, `config/`,
-`database/migrations/`, `resources/views/`, dst. Langkahnya:
+**Perubahan kode** — "kode" berarti apa pun yang mengubah perilaku aplikasi: `app/`, `routes/`,
+`config/`, `database/migrations/`, `resources/views/`, dst.
 
 1. Pastikan ada **issue** GitHub yang menjelaskan pekerjaannya. Belum ada? Buat dulu
    (`gh issue create` atau lewat web) — jangan buka PR tanpa issue untuk perubahan kode.
@@ -18,16 +19,19 @@ lihat dokumen terpisah yang dirujuk di tiap bagian.
    lalu `git push -u origin <nama-branch>`.
 3. Buka PR dengan base `rilis-dev`, dan **referensikan issue-nya** di deskripsi PR (mis.
    `Refs #1358` atau `Closes #1358` bila PR itu menuntaskan issue tsb sepenuhnya).
+4. Merge menunggu review manusia — tidak cukup hanya CI hijau.
 
 Contoh konkret pola ini: issue [#1358](https://github.com/OpenSID/OpenKab/issues/1358) dan PR
 [#1359](https://github.com/OpenSID/OpenKab/pull/1359) (slice Laporan Bencana).
 
-**Pengecualian — boleh commit & push langsung ke `rilis-dev` tanpa PR/issue** untuk perubahan yang
-**murni dokumentasi** (mis. `docs/`, `README.md`, `AGENTS.md`, `catatan_rilis.md`) **atau murni
-test** (mis. berkas di bawah `tests/` saja, tanpa menyentuh `app/`/`routes/`/kode lain). Begitu
-sebuah commit/PR menyentuh kode aplikasi — walau disertai perubahan dokumentasi atau test — seluruh
-perubahan itu mengikuti aturan PR+issue di atas; pengecualian ini hanya untuk perubahan yang
-**benar-benar tidak menyentuh kode aplikasi sama sekali**.
+**Perubahan murni dokumentasi** (mis. `docs/`, `README.md`, `AGENTS.md`, `catatan_rilis.md`) **atau
+murni test** (berkas di bawah `tests/` saja, tanpa menyentuh `app/`/`routes/`/kode lain) — **tetap
+wajib lewat PR**, tapi **boleh di-merge begitu CI (lihat `.github/workflows/`) hijau**, tanpa
+menunggu review manusia lebih dulu. Tidak perlu issue untuk kategori ini.
+
+Begitu sebuah PR menyentuh kode aplikasi — walau disertai perubahan dokumentasi atau test — seluruh
+PR itu mengikuti aturan kode di atas (issue + review manusia); jalur "merge setelah CI hijau" ini
+hanya berlaku untuk PR yang **benar-benar tidak menyentuh kode aplikasi sama sekali**.
 
 ## Prasyarat
 

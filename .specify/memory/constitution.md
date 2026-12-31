@@ -53,6 +53,17 @@ MUST be stated in that feature's own spec, never assumed.
 Rationale: avoids over-engineering observability ahead of a stated, real need; consistent with the
 FR-014 decision made in the 2508 spec.
 
+### VII. Test-First (TDD)
+Tests MUST be written before the implementation code they verify, following red-green-refactor:
+a test MUST fail first (red) before any code is written to make it pass (green), and only then
+may the code be refactored. This is distinct from, and complements, Principle II (Test Isolation)
+— Principle II governs how a test is written (isolation/safety: `DatabaseTransactions`, mocking
+external systems, never running the whole suite); this principle governs the order code and tests
+are written in.
+Rationale: adopted after team discussion — plan 2507 (`peta-gabungan-dashboard`) already used a
+"Test-First" principle informally before this constitution was ever ratified; adopting it formally
+sets the same expectation for every feature going forward instead of leaving it ad hoc per plan.
+
 ## Technology Stack
 
 Core stack: PHP 8.4 + Laravel 13 (monolith). Frontend: Bootstrap 4.6 + jQuery 3.6 + AdminLTE 4
@@ -82,10 +93,16 @@ This constitution supersedes any conflicting practice. Amendments happen ONLY th
 semantic versioning: MAJOR for a backward-incompatible removal or redefinition of a principle,
 MINOR for a new principle/section or a material expansion, PATCH for wording/clarification only.
 
+Every amendment MUST go through a pull request — a constitution change MUST NEVER be committed
+directly to the main development branch. Every constitution-amendment PR MUST be reviewed and
+approved by **vickyrolanda**, as the coordinator for the team responsible for OpenKab, before it
+is merged; no such PR may be merged without that approval. A different required reviewer may only
+replace this one through a future constitution amendment that says so explicitly — never silently.
+
 Compliance is checked automatically via the Constitution Check in `/speckit-plan` (before and
 after design) and is treated as non-negotiable by `/speckit-analyze` — any conflict is
 automatically CRITICAL and MUST be resolved by adjusting the spec, plan, or tasks, never by
 diluting or reinterpreting the principle. Use `AGENTS.md` for day-to-day, more operational
 development guidance that sits below this constitution.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-31 | **Last Amended**: 2026-12-31
+**Version**: 1.1.0 | **Ratified**: 2026-12-31 | **Last Amended**: 2026-12-31

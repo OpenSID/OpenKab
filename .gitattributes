@@ -8,6 +8,8 @@
 
 /.github export-ignore
 /docs export-ignore
+/specs export-ignore
+/.specify export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
 

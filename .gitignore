@@ -36,14 +36,9 @@ tests/Browser/Screenshots/
 tests/Browser/screenshots/
 tests/Browser/.session_state.json
 graphify-out
-docs/*
-!docs/info-bencana/
 /dokumentasi-lokal/
-specs/*
-!specs/2508-pelaporan-warga-tanggap-darurat/
 .opencode/
 .gemini/
-.specify/
 storage/sso
 .claude/
 CLAUDE.md

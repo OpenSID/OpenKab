@@ -46,6 +46,7 @@ use App\Http\Controllers\ImageProxyController;
 use App\Http\Controllers\ImageProxySettingController;
 use App\Http\Controllers\KecamatanController;
 use App\Http\Controllers\KeluargaController;
+use App\Http\Controllers\LaporanBencana\LaporanBencanaController;
 use App\Http\Controllers\LaporanBulananController;
 use App\Http\Controllers\LaporanDesaAktifController;
 use App\Http\Controllers\LembagaController;
@@ -124,6 +125,16 @@ Route::middleware(['auth', 'teams_permission', 'password.expiry', 'password.weak
     Route::get('beranda', fn () => view('beranda.index'))->name('beranda');
     Route::get('/dasbor', [DasborController::class, 'index'])->middleware(RedirectIfTanpaIzin::class.':dasbor-read')->name('dasbor');
     Route::get('dasbor-demografi', [DasborDemografiController::class, 'index'])->middleware(RedirectIfTanpaIzin::class.':dasbor-demografi-read')->name('dasbor-demografi');
+
+    // Laporan Bencana (Warga) — read-only, data dibaca live dari database gabungan
+    // lewat LaporanBencanaApiService (FR-001/FR-009). `permission:` (bukan
+    // RedirectIfTanpaIzin) dipakai agar akses tanpa izin ditolak 403, bukan
+    // redirect diam-diam (FR-008/SC-003). `throttle` forward-looking terhadap
+    // Constitution Principle VIII (Secure-by-Default, PR #1357).
+    Route::prefix('laporan-bencana')->middleware(['permission:laporan-bencana-read', 'throttle:60,1'])->group(function () {
+        Route::get('/', [LaporanBencanaController::class, 'index'])->name('laporan-bencana.index');
+        Route::get('/{id}', [LaporanBencanaController::class, 'show'])->name('laporan-bencana.show');
+    });
 
     // SSO OpenSID: terbitkan token akses sekali pakai untuk administrator
     Route::post('/sso/generate-session', [SsoLoginController::class, 'generateSession'])->name('sso.generate')->middleware('throttle:sso-generate');

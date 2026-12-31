@@ -20,3 +20,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('otp:cleanup')->everyThirtyMinutes();
+
+// FR-005: cek laporan bencana diverifikasi baru setiap 5 menit (SC-001 — ≤5 menit sejak status berubah).
+Schedule::command('laporan-bencana:sync')->everyFiveMinutes();

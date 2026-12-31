@@ -51,6 +51,63 @@ Dan lint sebelum commit:
 composer lint
 ```
 
+## Menjalankan fitur yang bergantung pada API Database Gabungan
+
+Beberapa fitur (mis. DataSpasial, Laporan Bencana) **tidak menyimpan datanya sendiri** — seluruh
+baca/tulis melewati API Database Gabungan eksternal:
+
+- URL dasar: `config('app.databaseGabunganUrl')` / env `API_DATABASE_GABUNGAN_HOST`.
+- Token: baris `Setting` dengan `key = database_gabungan_api_key` (diisi lewat halaman Pengaturan
+  aplikasi, atau lewat `php artisan tinker` saat development).
+
+**Test otomatis tidak butuh API itu benar-benar hidup** — semuanya memakai `Http::fake()` (lihat
+`AGENTS.md` poin 5 "Database Safety"). Ini jalur verifikasi utama untuk fitur semacam ini; jangan
+mengandalkan server eksternal yang hidup/mati untuk lulus-tidaknya test.
+
+Untuk **melihat halaman fitur tsb di browser dengan data sungguhan**, Anda butuh instance API
+Database Gabungan yang bisa dijangkau dan sudah mengimplementasikan endpoint yang relevan di sana.
+Tanpa itu, halaman akan menampilkan status "Data sementara tidak tersedia" — ini **perilaku yang
+benar** (data tak tersedia diperlakukan sebagai kondisi normal, bukan error), bukan bug pada
+instalasi Anda. Catat host/token/instance yang Anda pakai (termasuk bila Anda menjalankan repo API
+Database Gabungan itu sendiri secara lokal) di `dokumentasi-lokal/` — lihat bagian di bawah.
+
+## Melihat aplikasi di browser (server lokal)
+
+Setelah instalasi di atas, aplikasi perlu disajikan oleh sebuah web server lokal supaya bisa dibuka
+di browser. Beberapa pilihan umum, pakai yang sudah biasa Anda gunakan:
+
+- `php artisan serve` — paling sederhana, tidak perlu alat tambahan.
+- [Laravel Herd](https://herd.laravel.com/) (macOS/Windows) — jalankan dari root repo:
+
+  ```bash
+  herd link <nama-site>
+  ```
+
+  lalu buka `http://<nama-site>.test`. Pastikan `APP_URL` di `.env` Anda mengikuti domain tsb
+  (mis. `APP_URL=http://<nama-site>.test`), dan situs memakai PHP 8.4 (Herd memilih versi PHP per
+  situs — cek di aplikasi Herd bila halaman error karena versi PHP).
+- Laravel Valet, Docker, atau server lain yang sudah dipakai tim Anda.
+
+`<nama-site>` murni pilihan lokal Anda (tidak perlu sama dengan nama repo) — catat nama/domain yang
+Anda pakai di `dokumentasi-lokal/`.
+
+## Nilai & variasi lokal (`dokumentasi-lokal/`)
+
+Folder `dokumentasi-lokal/` ada di `.gitignore` — **tidak pernah ikut ter-commit**. Ini tempat yang
+tepat untuk mencatat apa pun yang spesifik ke mesin/akun Anda sendiri dan tidak relevan untuk
+anggota tim lain, misalnya:
+
+- Kredensial/nama database lokal Anda (di luar nilai placeholder `.env.example`).
+- Nama/domain server lokal yang Anda pakai (mis. domain Herd di atas).
+- Host/token API Database Gabungan yang Anda pakai untuk development (termasuk bila Anda
+  menjalankan instance-nya sendiri secara lokal).
+- Nilai uji coba spesifik (mis. `kode_kabupaten` yang Anda pakai untuk menguji fitur tertentu).
+
+Konvensi penamaan: satu berkas per orang, mis. `dokumentasi-lokal/setup-<nama-anda>.md`, supaya
+tidak bentrok dengan catatan anggota tim lain. **Jangan** taruh kredensial atau detail spesifik
+mesin di `docs/` atau `AGENTS.md` — keduanya ikut ter-commit dan dibaca semua orang (termasuk
+agent coding).
+
 ## Memasang Speckit (perintah `/speckit-*`)
 
 Repo ini memakai [Spec Kit](https://github.com/github/spec-kit) untuk alur kerja spesifikasi

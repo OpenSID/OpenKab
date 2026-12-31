@@ -36,6 +36,13 @@ final class Modul extends Enum
             'url' => 'dasbor-demografi',
         ],
         [
+            'text' => 'Laporan Bencana',
+            'icon' => 'fas fa-house-damage',
+            'permission' => 'laporan-bencana',
+            'can' => 'laporan-bencana-read',
+            'url' => 'laporan-bencana',
+        ],
+        [
             'text' => 'Profile Kependudukan',
             'icon' => 'fa fa-users',
             'permission' => 'datapokok',

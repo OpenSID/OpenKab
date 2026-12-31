@@ -1,50 +1,91 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# OpenKab Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Database Safety (NON-NEGOTIABLE)
+`migrate:fresh`, `migrate:refresh`, `db:wipe`, `migrate:fresh --seed`, and any other artisan
+invocation that implicitly carries the same effect MUST NOT be run against a database that
+already holds existing data. Migrations MUST be additive-only — use plain `php artisan migrate`,
+and preview with `--pretend` before applying to a database with existing data.
+Rationale: the production/existing database holds real data that must never be destroyed by a
+tooling shortcut.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Test Isolation (NON-NEGOTIABLE)
+Every test case that writes to the database MUST use the `DatabaseTransactions` trait (never
+`RefreshDatabase` or `DatabaseMigrations`). Witness data MUST be created via factories. External
+systems (API Satu Data, OpenSID) MUST be mocked via `Http::fake()` / `Cache::put()` — tests MUST
+NOT call real external systems. Tests MUST NOT hard-code IDs or emails that could collide with
+existing data. Only the relevant test path MUST be run (`--filter` or a specific path); the full
+suite MUST NOT be run as a matter of routine.
+Rationale: prevents tests from mutating or deleting existing data and keeps test runs from
+imposing unpredictable load or side effects on shared infrastructure.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. External Data Stays External (NON-NEGOTIABLE)
+Domain data whose source of truth lives in an external system — API Satu Data for `ds_*`/spatial
+data, or the OpenSID consolidated database ("database gabungan") for village/disaster-report
+data — MUST NOT be duplicated into new OpenKab tables. It MUST always be read live through an API
+service (the `DataSpasialApiService` / `LaporanBencanaApiService` pattern). New local tables in
+OpenKab are permitted ONLY for OpenKab's own housekeeping/operational concerns (e.g., sync/cursor
+state, sessions, roles & permissions) — NEVER to hold a copy of the domain data itself.
+Rationale: preserves a single source of truth and prevents stale or inconsistent data between
+OpenKab and the system it reads from; this is the exact distinction the 2508 spec's clarification
+round (FR-001/FR-005) had to resolve explicitly, and it should not need re-deriving per feature.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Spec-Driven Change
+Non-trivial features MUST go through the Speckit flow — `/speckit-specify` →
+`/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` — before code is
+written. Ambiguity MUST be resolved in `spec.md` via clarification, not discovered mid-implementation.
+Rationale: reduces rework and ensures decisions are documented and reviewable before implementation
+effort is spent.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Destructive Ops Need Confirmation
+Operations that are destructive or hard to reverse (force-push, `reset --hard`,
+`checkout`/`restore`/`clean` that discards uncommitted changes, dropping a table, amending a commit
+already pushed) MUST NOT be run without first inspecting state (`git status`/`git show`) and without
+explicit confirmation. Divergent remote history MUST be merged, never force-pushed over.
+Rationale: prevents accidental loss of a collaborator's work.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Observability Baseline
+By default, failures (a failed job, an external API timing out or unavailable, etc.) MUST be
+logged through Laravel's standard logging (`Log::...`). New active alerting infrastructure
+(email/Slack/etc. to admins) is NOT the default — it is an explicit, per-feature decision that
+MUST be stated in that feature's own spec, never assumed.
+Rationale: avoids over-engineering observability ahead of a stated, real need; consistent with the
+FR-014 decision made in the 2508 spec.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Technology Stack
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Core stack: PHP 8.4 + Laravel 13 (monolith). Frontend: Bootstrap 4.6 + jQuery 3.6 + AdminLTE 4
+via Vite 8. Authorization: `spatie/laravel-permission`. Audit logging where needed:
+`spatie/laravel-activitylog`. Data tables: `yajra/laravel-datatables`. External HTTP calls: Guzzle
+via the Laravel HTTP client. CSP: `spatie/csp`. Maps: Leaflet 1.9.4 + Leaflet.markercluster (CDN)
+for map features.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+New features MUST use this stack rather than introducing a competing library or tool without
+explicit justification in that feature's `plan.md`. The live, versioned detail of this stack is
+maintained in `AGENTS.md` under "Active Technologies" — this section points there rather than
+duplicating the full list.
+
+## Development Workflow
+
+Linting MUST be run via `vendor/bin/pint` (or `composer lint`) before a commit. New migrations
+MUST be previewed with `--pretend` before being run against a database holding existing data.
+Non-trivial changes MUST go through code review (`/code-review`) before merge. Git safety
+protocol: hooks MUST NOT be skipped (`--no-verify`) and signing MUST NOT be bypassed without the
+user's explicit request; a commit already pushed MUST NOT be amended — create a new commit instead
+unless the user explicitly asks for an amend.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes any conflicting practice. Amendments happen ONLY through
+`/speckit-constitution` — never by editing this file directly outside that flow — and follow
+semantic versioning: MAJOR for a backward-incompatible removal or redefinition of a principle,
+MINOR for a new principle/section or a material expansion, PATCH for wording/clarification only.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Compliance is checked automatically via the Constitution Check in `/speckit-plan` (before and
+after design) and is treated as non-negotiable by `/speckit-analyze` — any conflict is
+automatically CRITICAL and MUST be resolved by adjusting the spec, plan, or tasks, never by
+diluting or reinterpreting the principle. Use `AGENTS.md` for day-to-day, more operational
+development guidance that sits below this constitution.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-31 | **Last Amended**: 2026-12-31

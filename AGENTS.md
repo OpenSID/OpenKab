@@ -2,6 +2,12 @@
 
 Auto-generated from all feature plans. Last updated: 2026-10-19
 
+**Dokumen tata kelola**: Panduan operasional di bawah ini melengkapi, bukan menggantikan,
+[`.specify/memory/constitution.md`](.specify/memory/constitution.md) — prinsip non-negotiable
+proyek ini (keamanan database, isolasi test, dll.). Bila ada pertentangan, constitution yang
+berlaku; amandemennya sendiri hanya lewat `/speckit-constitution` + proses PR (lihat section
+Governance di constitution).
+
 ## Active Technologies
 - PHP 8.4 + laravel/framework (Laravel 13), spatie/laravel-permission, spatie/laravel-activitylog, yajra/laravel-datatables, laravel/sanctum, guzzlehttp/guzzle, mews/captcha, firebase/php-jwt ^7.0 (tanda tangan/verifikasi JWT RS256) (2502-opensid-sso-access)
 - MySQL (database utama OpenKab) — 2 tabel baru tersisa: `openkab_sso_logs`, `openkab_sso_tokens`. Tabel `desa_sso_configs` dihapus (migrasi rollback + file migrasi dihapus). (2502-opensid-sso-access)

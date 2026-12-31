@@ -84,6 +84,7 @@
         }
     },
     "scripts": {
+        "lint": "vendor/bin/pint",
         "post-install-cmd": [
             "@php artisan package:discover --ansi",
             "bash tests/Browser/apply-patch.sh"

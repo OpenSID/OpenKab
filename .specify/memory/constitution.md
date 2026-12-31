@@ -64,6 +64,32 @@ Rationale: adopted after team discussion — plan 2507 (`peta-gabungan-dashboard
 "Test-First" principle informally before this constitution was ever ratified; adopting it formally
 sets the same expectation for every feature going forward instead of leaving it ad hoc per plan.
 
+### VIII. Secure-by-Default (NON-NEGOTIABLE)
+Every new route/controller action MUST sit behind an explicit `spatie/laravel-permission` check
+(`permission:*-read`/`-write` or equivalent) — no route ships reachable without one unless
+explicitly justified in that feature's `plan.md`. API tokens, credentials, and signing keys
+(Setting values, JWT keys, etc.) MUST NOT be logged, exposed in error messages, or rendered to a
+view — technical detail stays in backend logs only. Personal data (victim identities,
+demographics, contact details) MUST be exposed as aggregate/summarized data wherever a feature's
+purpose is satisfied by that, not as individual-level detail beyond what's actually needed. New
+routes that accept user input or call an external API MUST have throttle/rate-limit middleware by
+default unless explicitly justified otherwise in that feature's plan.
+Rationale: codifies four security defaults already practiced ad hoc across existing features
+(permission gates everywhere, `DataSpasialResult`'s never-leak-technical-detail pattern, 2508's
+`ringkasan_korban` aggregation, password-reset's `throttle:10,1`) into one checkable,
+non-negotiable rule instead of leaving each future feature to rediscover them independently.
+
+### IX. Contract-First (for external-API integrations)
+For any feature that integrates with an external API/system (not a purely internal CRUD/UI
+feature), the request/response contract MUST be written down (`contracts/*.md`) and shared with
+that external system's maintainers — e.g. a tracked issue on their repo — before implementation
+begins. Implementation MUST NOT be blocked waiting for their confirmation: build and test against
+`Http::fake()` per Principle II in the meantime. If the real contract differs once confirmed, only
+the integration's parsing layer should need to change.
+Rationale: matches exactly what 2508 already did (`contracts/laporan-bencana-api.md` + the issue
+filed against `API-Database-Gabungan`) — formalizes it so the next external-API feature does the
+same instead of skipping the coordination step or, conversely, blocking on it.
+
 ## Technology Stack
 
 Core stack: PHP 8.4 + Laravel 13 (monolith). Frontend: Bootstrap 4.6 + jQuery 3.6 + AdminLTE 4

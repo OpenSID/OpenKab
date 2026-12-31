@@ -33,14 +33,14 @@ Laravel monolith (lihat plan.md "Structure Decision") — `app/`, `database/migr
 
 **Purpose**: Berkas dasar yang dipakai semua story, belum menyentuh database.
 
-- [ ] T001 Buat `config/laporanbencana.php` (timeout, cache_ttl, cache_store, cache_prefix,
+- [X] T001 Buat `config/laporanbencana.php` (timeout, cache_ttl, cache_store, cache_prefix,
       path_prefix `/api/v1/laporan-bencana`, unavailable_message) — pola sama
       `config/dataspasial.php`, keputusan base URL/kredensial sama dengan `DataSpasialApiService`
       per research.md R1.
-- [ ] T002 [P] Buat `app/Enums/LaporanBencanaStatus.php` (ben-sampo/laravel-enum) dengan nilai
+- [X] T002 [P] Buat `app/Enums/LaporanBencanaStatus.php` (ben-sampo/laravel-enum) dengan nilai
       `baru`/`diverifikasi` — mengimplementasikan `data-model.md` `LaporanBencana.status`
       (dibaca, bukan ditulis — lihat FR-009/FR-012).
-- [ ] T003 [P] Buat `app/Enums/LaporanBencanaReason.php` (ben-sampo/laravel-enum) mengikuti pola
+- [X] T003 [P] Buat `app/Enums/LaporanBencanaReason.php` (ben-sampo/laravel-enum) mengikuti pola
       `DataSpasialReason`, untuk alasan `LaporanBencanaResult::unavailable()` (research.md R2).
 
 **Checkpoint**: Konfigurasi & enum dasar siap, belum ada yang bergantung padanya.
@@ -53,27 +53,27 @@ Laravel monolith (lihat plan.md "Structure Decision") — `app/`, `database/migr
 
 **⚠️ CRITICAL**: Tidak ada task User Story yang boleh dimulai sebelum phase ini selesai.
 
-- [ ] T004 Buat migrasi `database/migrations/..._create_laporan_bencana_sync_states_table.php` —
+- [X] T004 Buat migrasi `database/migrations/..._create_laporan_bencana_sync_states_table.php` —
       kolom `kabupaten_id` (string, **unique** — satu baris per kabupaten, lihat `data-model.md`
       `LaporanBencanaSyncState.kabupaten_id`, mendukung deployment multi-kabupaten FR-013),
       `last_checked_at` (timestamp, **nullable** — `null` berarti belum pernah polling, lihat
       `data-model.md` `LaporanBencanaSyncState.last_checked_at`), timestamps. Additive-only,
       preview dengan `--pretend` (Constitution Principle I).
-- [ ] T005 Buat migrasi `database/migrations/..._create_notifications_table.php` — tabel standar
+- [X] T005 Buat migrasi `database/migrations/..._create_notifications_table.php` — tabel standar
       channel `database` Laravel Notifications, **belum ada** di codebase ini (research.md R6).
-- [ ] T006 [P] Buat `app/Models/LaporanBencanaSyncState.php` — Eloquent model, `$fillable`
+- [X] T006 [P] Buat `app/Models/LaporanBencanaSyncState.php` — Eloquent model, `$fillable`
       `kabupaten_id`/`last_checked_at`, cast `last_checked_at` ke `datetime` (depends on T004).
-- [ ] T007 [P] Buat `app/Exceptions/LaporanBencanaUnavailableException.php` mengikuti pola
+- [X] T007 [P] Buat `app/Exceptions/LaporanBencanaUnavailableException.php` mengikuti pola
       `DataSpasialUnavailableException` (research.md R2) — penanda internal, tidak pernah lepas
       ke controller.
-- [ ] T008 Buat `app/Services/LaporanBencanaResult.php` — value object meniru `DataSpasialResult`
+- [X] T008 Buat `app/Services/LaporanBencanaResult.php` — value object meniru `DataSpasialResult`
       (`data()`/`empty()`/`unavailable()`, `isData()`/`isEmpty()`/`isUnavailable()`,
       `userMessage()`, `logContext()`), per research.md R2 (depends on T003).
-- [ ] T009 Buat `app/Services/LaporanBencanaApiService.php` — base URL
+- [X] T009 Buat `app/Services/LaporanBencanaApiService.php` — base URL
       `config('app.databaseGabunganUrl')` + token `Setting::database_gabungan_api_key`, **tidak**
       extends `BaseApiService` (research.md R1/R2); kerangka method `daftar()`/`detail($id)`
       sesuai `contracts/laporan-bencana-api.md` (depends on T001, T007, T008).
-- [ ] T010 Buat migrasi
+- [X] T010 Buat migrasi
       `database/migrations/..._add_laporan_bencana_permission_and_menu.php` — permission
       `laporan-bencana-read`/`laporan-bencana-write` + entri menu, pola sama
       `2026_11_17_000001_add_dataspasial_desa_permission_and_menu.php` (FR-008/FR-009).
@@ -93,30 +93,30 @@ hanya laporan `diverifikasi` yang tampil.
 
 > **Tulis tes ini LEBIH DULU, pastikan GAGAL sebelum implementasi (Constitution Principle VII).**
 
-- [ ] T011 [P] [US1] Contract test `LaporanBencanaApiService::daftar()` — filter
+- [X] T011 [P] [US1] Contract test `LaporanBencanaApiService::daftar()` — filter
       `status=diverifikasi`&`kabupaten_id` (FR-002, FR-013), memakai `Http::fake()`
       (Constitution Principle II) — menguji enum `LaporanBencanaStatus` dari T002, di
       `tests/Feature/LaporanBencana/LaporanBencanaApiServiceDaftarTest.php`.
-- [ ] T012 [P] [US1] Feature test halaman daftar — baris menampilkan jenis bencana/lokasi/waktu
+- [X] T012 [P] [US1] Feature test halaman daftar — baris menampilkan jenis bencana/lokasi/waktu
       kejadian/ringkasan korban/status (FR-003), pesan "belum ada laporan" saat kosong (FR-002
       Acceptance Scenario 4), terurut `diverifikasi_pada` terbaru (FR-002), di
       `tests/Feature/LaporanBencana/LaporanBencanaListTest.php`.
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] Implementasikan `LaporanBencanaApiService::daftar()` — panggil
+- [X] T013 [US1] Implementasikan `LaporanBencanaApiService::daftar()` — panggil
       `GET /api/v1/laporan-bencana` per `contracts/laporan-bencana-api.md` §1, kembalikan
       `LaporanBencanaResult` (depends on T008, T009).
-- [ ] T014 [US1] Implementasikan `LaporanBencanaController::index()` di
+- [X] T014 [US1] Implementasikan `LaporanBencanaController::index()` di
       `app/Http/Controllers/LaporanBencana/LaporanBencanaController.php` (depends on T013).
-- [ ] T015 [US1] Buat `resources/views/laporan-bencana/index.blade.php` — field baris per FR-003,
+- [X] T015 [US1] Buat `resources/views/laporan-bencana/index.blade.php` — field baris per FR-003,
       state kosong per FR-002 Acceptance Scenario 4.
-- [ ] T016 [US1] Buat `resources/views/laporan-bencana/unavailable.blade.php` (pola sama
+- [X] T016 [US1] Buat `resources/views/laporan-bencana/unavailable.blade.php` (pola sama
       `resources/views/dataspasial/unavailable.blade.php`) + sambungkan di
       `LaporanBencanaController::index()` saat `LaporanBencanaResult::isUnavailable()` (FR-010).
-- [ ] T017 [US1] Tambahkan paginasi pada `daftar()`/`index()` — FR-011, SC-005 (dataset uji 300
+- [X] T017 [US1] Tambahkan paginasi pada `daftar()`/`index()` — FR-011, SC-005 (dataset uji 300
       laporan tetap termuat tanpa timeout/freeze).
-- [ ] T018 [US1] Daftarkan route `GET /laporan-bencana` di `routes/web.php`, middleware
+- [X] T018 [US1] Daftarkan route `GET /laporan-bencana` di `routes/web.php`, middleware
       `permission:laporan-bencana-read` + `throttle` (penyelarasan maju Constitution Principle VIII
       Secure-by-Default, PR #1357 — route baru yang menerima input pengguna MUST memakai rate
       limiting default) (FR-008) (depends on T010, T014).
@@ -136,33 +136,33 @@ polling, verifikasi notifikasi muncul dalam interval yang dikonfigurasi.
 
 > **Tulis tes ini LEBIH DULU, pastikan GAGAL sebelum implementasi.**
 
-- [ ] T019 [P] [US2] Feature test dedup notifikasi — tidak ada notifikasi duplikat pada run tanpa
+- [X] T019 [P] [US2] Feature test dedup notifikasi — tidak ada notifikasi duplikat pada run tanpa
       perubahan baru (FR-006), satu notifikasi per laporan baru saat beberapa terverifikasi
       sekaligus (FR-005 Acceptance Scenario 4), notifikasi mengarah ke halaman detail (FR-007), di
       `tests/Feature/LaporanBencana/SyncLaporanBencanaNotificationTest.php`.
-- [ ] T020 [P] [US2] Feature test cursor polling — `data-model.md`
+- [X] T020 [P] [US2] Feature test cursor polling — `data-model.md`
       `LaporanBencanaSyncState.kabupaten_id` (unique, satu baris per kabupaten, FR-013) dan
       `LaporanBencanaSyncState.last_checked_at` (nullable — run pertama ambil semua laporan
       `diverifikasi` tanpa batas bawah waktu), di
       `tests/Feature/LaporanBencana/LaporanBencanaSyncStateTest.php`.
-- [ ] T021 [P] [US2] Feature test kegagalan API — `Log::error()` terpanggil dan `last_checked_at`
+- [X] T021 [P] [US2] Feature test kegagalan API — `Log::error()` terpanggil dan `last_checked_at`
       **tidak** maju saat `LaporanBencanaApiService` unavailable (FR-014,
       `contracts/laporan-bencana-api.md` §3), tidak ada alert channel lain, di
       `tests/Feature/LaporanBencana/SyncLaporanBencanaUnavailableTest.php`.
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Implementasikan `app/Console/Commands/SyncLaporanBencana.php` — muat/buat
+- [X] T022 [US2] Implementasikan `app/Console/Commands/SyncLaporanBencana.php` — muat/buat
       `LaporanBencanaSyncState` per `kabupaten_id`, panggil `daftar()` dengan
       `diperbarui_sejak`, buat notifikasi per laporan baru (FR-005), `last_checked_at` hanya maju
       saat sukses (depends on T006, T009, T013).
-- [ ] T023 [US2] Buat `app/Notifications/LaporanBencanaDiverifikasi.php` — `toDatabase()` payload
+- [X] T023 [US2] Buat `app/Notifications/LaporanBencanaDiverifikasi.php` — `toDatabase()` payload
       sesuai `data-model.md` `Notifikasi.data` (`id_laporan`, `jenis_bencana_kode`, `lokasi`,
       `tautan_detail`) (depends on T005).
-- [ ] T024 [US2] Daftarkan job terjadwal di `routes/console.php`:
+- [X] T024 [US2] Daftarkan job terjadwal di `routes/console.php`:
       `Schedule::command('laporan-bencana:sync')->everyFiveMinutes()` (research.md R4) (depends on
       T022).
-- [ ] T025 [US2] Di `SyncLaporanBencana`, kirim notifikasi ke setiap user berizin
+- [X] T025 [US2] Di `SyncLaporanBencana`, kirim notifikasi ke setiap user berizin
       `laporan-bencana-read` (FR-005 Acceptance Scenario 1) (depends on T010, T022, T023).
 
 **Checkpoint**: User Story 1 + 2 fungsional bersama.
@@ -179,20 +179,20 @@ polling, verifikasi notifikasi muncul dalam interval yang dikonfigurasi.
 
 > **Tulis tes ini LEBIH DULU, pastikan GAGAL sebelum implementasi.**
 
-- [ ] T026 [US3] Feature test halaman detail — kelompok identitas/dokumentasi/korban/kerusakan
+- [X] T026 [US3] Feature test halaman detail — kelompok identitas/dokumentasi/korban/kerusakan
       tampil (FR-004), `diverifikasi_oleh`/`diverifikasi_pada` tampil, kelompok kosong tampil
       "belum diisi" (Acceptance Scenario 3), media rusak tampil placeholder (Edge Cases), di
       `tests/Feature/LaporanBencana/LaporanBencanaDetailTest.php`.
 
 ### Implementation for User Story 3
 
-- [ ] T027 [US3] Implementasikan `LaporanBencanaApiService::detail($id)` — panggil
+- [X] T027 [US3] Implementasikan `LaporanBencanaApiService::detail($id)` — panggil
       `GET /api/v1/laporan-bencana/{id}` per `contracts/laporan-bencana-api.md` §2; HTTP 404
       diperlakukan sebagai "tidak ditemukan", bukan `unavailable` (depends on T008, T009).
-- [ ] T028 [US3] Implementasikan `LaporanBencanaController::show()` (depends on T027).
-- [ ] T029 [US3] Buat `resources/views/laporan-bencana/show.blade.php` — field terkelompok,
+- [X] T028 [US3] Implementasikan `LaporanBencanaController::show()` (depends on T027).
+- [X] T029 [US3] Buat `resources/views/laporan-bencana/show.blade.php` — field terkelompok,
       "belum diisi" untuk kelompok kosong, placeholder untuk dokumentasi rusak.
-- [ ] T030 [US3] Daftarkan route `GET /laporan-bencana/{id}` di `routes/web.php`, middleware
+- [X] T030 [US3] Daftarkan route `GET /laporan-bencana/{id}` di `routes/web.php`, middleware
       `permission:laporan-bencana-read` + `throttle` (penyelarasan maju Constitution Principle VIII
       Secure-by-Default, PR #1357) (depends on T010, T028).
 
@@ -211,17 +211,17 @@ langsung ditolak.
 
 > **Tulis tes ini LEBIH DULU, pastikan GAGAL sebelum implementasi.**
 
-- [ ] T031 [US4] Feature test kontrol akses — menu tersembunyi & akses URL langsung ditolak (403)
+- [X] T031 [US4] Feature test kontrol akses — menu tersembunyi & akses URL langsung ditolak (403)
       tanpa `laporan-bencana-read` (FR-008), akses penuh (read-only, tidak ada aksi tulis — FR-009)
       dengan izin tersebut, di
       `tests/Feature/LaporanBencana/LaporanBencanaPermissionTest.php`.
 
 ### Implementation for User Story 4
 
-- [ ] T032 [US4] Verifikasi middleware `permission:laporan-bencana-read` terpasang di **setiap**
+- [X] T032 [US4] Verifikasi middleware `permission:laporan-bencana-read` terpasang di **setiap**
       route grup `laporan-bencana` (`routes/web.php`) — tidak ada route yang terjangkau tanpa itu
       (depends on T018, T030).
-- [ ] T033 [US4] Verifikasi visibilitas menu mengikuti `laporan-bencana-read` lewat migrasi T010
+- [X] T033 [US4] Verifikasi visibilitas menu mengikuti `laporan-bencana-read` lewat migrasi T010
       (pola `Modul::Menu`).
 
 **Checkpoint**: Seluruh 4 user story fungsional independen.
@@ -232,7 +232,7 @@ langsung ditolak.
 
 **Purpose**: Perbaikan lintas-story sebelum fitur dinyatakan selesai.
 
-- [ ] T034 [P] Jalankan `composer lint` (`vendor/bin/pint`) pada seluruh berkas baru fitur ini.
+- [X] T034 [P] Jalankan `composer lint` (`vendor/bin/pint`) pada seluruh berkas baru fitur ini.
 - [ ] T035 Jalankan 7 skenario `quickstart.md` secara end-to-end sebagai validasi manual akhir
       (SC-006 — seluruh Acceptance Scenario US1–US4 terpenuhi).
 

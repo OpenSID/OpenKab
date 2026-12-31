@@ -12,11 +12,14 @@ Phase 1.
   `DataSpasialApiService` hari ini. Path baru: prefix `/api/v1/laporan-bencana` (lihat
   `contracts/laporan-bencana-api.md`). Setelan operasional (timeout, cache) ditaruh di
   `config/laporanbencana.php` baru, pola sama `config/dataspasial.php`.
-- **Rationale**: `02-desain-arsitektur-sistem.md` §2 eksplisit merekomendasikan
-  `LaporanBencanaApiService` "ditempatkan sejajar dengan `DataSpasialApiService`"; dan
-  `config/dataspasial.php` sendiri sudah mendokumentasikan bahwa base URL DataSpasial *mengikuti*
-  pengaturan database gabungan yang sama — jadi kedua service ini sudah dipahami sebagai
-  mengakses host yang sama, hanya path berbeda.
+- **Rationale**: Dikonfirmasi langsung oleh pemilik produk (bukan lagi asumsi dari kemiripan
+  konfigurasi): **"OpenSID/database gabungan" dan "API Satu Data" merujuk pada sistem yang
+  sama** — repo [OpenSID/API-Database-Gabungan](https://github.com/OpenSID/API-Database-Gabungan)
+  — bukan dua sistem berbeda yang kebetulan berbagi host. `LaporanBencanaApiService` memanggil
+  API yang **sama persis** dengan yang dipanggil `DataSpasialApiService`, hanya menambah satu
+  resource/path baru (`/api/v1/laporan-bencana`) di API yang sudah ada — bukan mengintegrasikan
+  ke sistem kedua yang terpisah. Ini juga berarti hanya **satu** repo eksternal yang perlu
+  dikoordinasikan untuk fitur ini (lihat R3), bukan dua.
 - **Alternatives considered**: Setting/kredensial terpisah khusus laporan bencana — ditolak,
   tidak ada indikasi dari dokumen manapun (02, 04) bahwa database gabungan punya host/token
   berbeda untuk domain data yang berbeda; menambah Setting baru tanpa dasar hanya menambah
@@ -42,12 +45,13 @@ Phase 1.
 
 ## R3 — Ketersediaan endpoint sisi database gabungan untuk diuji
 
-- **Decision**: Endpoint `GET /laporan-bencana` di sisi database gabungan **belum dibangun**
-  (repo terpisah, ekosistem OpenSID — lihat kontrak 04 §6, baris OpenSID "Skema... + form capture
-  ... belum digarap saat dokumen ini ditulis"). OpenKab tetap melanjutkan desain & implementasi
-  terhadap kontrak yang diusulkan di 04 §5.1 (payload contoh), dikunci sebagai kontrak kerja di
-  `contracts/laporan-bencana-api.md`; **seluruh test** memakai `Http::fake()` (Constitution II),
-  tidak menunggu endpoint nyata tersedia.
+- **Decision**: Endpoint `GET /laporan-bencana` **belum dibangun** di repo
+  [OpenSID/API-Database-Gabungan](https://github.com/OpenSID/API-Database-Gabungan) (lihat kontrak
+  04 §6, baris OpenSID "Skema... + form capture ... belum digarap saat dokumen ini ditulis") — ini
+  repo eksternal yang sama dengan yang sudah dikonfirmasi di R1 (bukan dua repo terpisah). OpenKab
+  tetap melanjutkan desain & implementasi terhadap kontrak yang diusulkan di 04 §5.1 (payload
+  contoh), dikunci sebagai kontrak kerja di `contracts/laporan-bencana-api.md`; **seluruh test**
+  memakai `Http::fake()` (Constitution II), tidak menunggu endpoint nyata tersedia.
 - **Rationale**: Dokumen 04 §0 sendiri menyatakan ia "bukan kontrak API final... disusun di tahap
   `/speckit.plan` masing-masing repo" — artinya OpenKab *diharapkan* mengusulkan/mengunci kontrak
   sisinya sendiri di tahap ini, bukan menunggu pasif. `spec.md` Assumptions juga eksplisit bahwa
@@ -56,9 +60,14 @@ Phase 1.
   risiko koordinasi lintas-repo (lihat bagian akhir dokumen ini), bukan blocker implementasi
   sisi OpenKab.
 - **Risk carried forward (bukan NEEDS CLARIFICATION, tapi perlu dipantau)**: validasi end-to-end
-  sungguhan (bukan lewat `Http::fake()`) baru bisa dilakukan setelah tim OpenSID merilis endpoint
-  ini. Direkomendasikan: bagikan `contracts/laporan-bencana-api.md` ke tim OpenSID sebagai
-  proposal kontrak, sebelum `/speckit.implement` dimulai, supaya penyesuaian (jika ada) tidak
+  sungguhan (bukan lewat `Http::fake()`) baru bisa dilakukan setelah
+  [OpenSID/API-Database-Gabungan](https://github.com/OpenSID/API-Database-Gabungan) merilis
+  endpoint ini. Karena R1 sudah mengonfirmasi ini adalah repo/sistem yang sama dengan yang sudah
+  melayani `DataSpasialApiService`, bar koordinasi lebih ringan dari yang diperkirakan sebelumnya
+  — bukan dua repo terpisah yang perlu dihubungi, dan envelope respons kemungkinan besar mengikuti
+  konvensi yang sudah ada (lihat `contracts/laporan-bencana-api.md`). Tetap direkomendasikan:
+  bagikan `contracts/laporan-bencana-api.md` ke repo tersebut (mis. lewat issue/PR) sebagai
+  proposal kontrak sebelum `/speckit.implement` dimulai, supaya penyesuaian (jika ada) tidak
   ditemukan setelah kode OpenKab selesai.
 
 ## R4 — Mekanisme scheduled job

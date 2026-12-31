@@ -3,8 +3,11 @@
 **Status**: Kontrak kerja yang DIUSULKAN oleh sisi OpenKab, berdasarkan payload contoh di
 [04-kontrak-bersama-pelaporan-warga.md §5.1](../../../docs/info-bencana/04-kontrak-bersama-pelaporan-warga.md#51-notifikasi-internal--opendk--openkab).
 **Belum diimplementasikan** di sisi database gabungan saat dokumen ini ditulis (lihat
-`research.md` R3) — dibagikan ke tim OpenSID untuk konfirmasi sebelum `/speckit.implement`.
-Bukan kontrak final sampai dikonfirmasi tim pemegang database gabungan.
+`research.md` R3) — pihak yang perlu dihubungi untuk konfirmasi adalah repo
+[OpenSID/API-Database-Gabungan](https://github.com/OpenSID/API-Database-Gabungan) (ini satu
+repo yang sama dengan "API Satu Data" yang sudah melayani `DataSpasialApiService` — dikonfirmasi
+di `research.md` R1, bukan dua sistem terpisah). Bagikan dokumen ini ke repo tersebut untuk
+konfirmasi sebelum `/speckit.implement`; bukan kontrak final sampai dikonfirmasi dari sana.
 
 Base URL & auth: sama dengan `DataSpasialApiService` yang sudah berjalan —
 `config('app.databaseGabunganUrl')` + header `Authorization: Bearer <database_gabungan_api_key>`
@@ -24,7 +27,7 @@ notifikasi (FR-005) — parameter `diperbarui_sejak` hanya dipakai oleh job poll
 | `diperbarui_sejak` | Tidak | `2026-12-31T10:00:00Z` | Dipakai job polling (FR-005); diisi dari `laporan_bencana_sync_states.last_checked_at`. Tidak dikirim jika `null` (belum pernah polling) |
 | `halaman` / `per_halaman` | Tidak | `1` / `50` | Paginasi untuk halaman daftar (FR-011) |
 
-**Response 200 (envelope diasumsikan konsisten dengan API Satu Data yang sudah ada — lihat
+**Response 200 (envelope mengikuti konvensi API Satu Data yang sudah ada — lihat
 catatan di bawah)**:
 
 ```json
@@ -51,13 +54,16 @@ catatan di bawah)**:
 }
 ```
 
-**Catatan envelope**: struktur `{"data": [...], "meta": {"pagination": {...}}}` diasumsikan sama
-dengan konvensi yang sudah dipakai API Satu Data (dibaca `DataSpasialApiService` lewat
-`$response->json('data')`/`$response->json('meta')`) — **bukan** kepastian, karena ini adalah
-API berbeda (database gabungan, bukan API Satu Data) yang kebetulan di-host di server yang sama
-per R1. Jika tim OpenSID mengonfirmasi envelope berbeda, hanya lapisan parsing di
-`LaporanBencanaApiService` yang perlu berubah — `LaporanBencanaResult` dan seluruh pemanggil tidak
-tersentuh.
+**Catatan envelope**: struktur `{"data": [...], "meta": {"pagination": {...}}}` mengikuti
+konvensi yang sudah dipakai API Satu Data (dibaca `DataSpasialApiService` lewat
+`$response->json('data')`/`$response->json('meta')`) — **dikonfirmasi** bukan hanya kemiripan
+kebetulan: "OpenSID/database gabungan" dan "API Satu Data" adalah sistem yang sama (lihat
+research.md R1), jadi `/api/v1/laporan-bencana` adalah resource baru di API yang sama, bukan API
+terpisah. Envelope-nya karena itu diharapkan konsisten dengan tinggi keyakinan — risiko yang
+tersisa hanyalah endpoint `/laporan-bencana` itu sendiri belum dibangun (research.md R3), bukan
+lagi ketidakpastian soal konvensi mana yang berlaku. Jika ternyata ada penyimpangan kecil saat
+endpoint sungguhan dibangun, hanya lapisan parsing di `LaporanBencanaApiService` yang perlu
+berubah — `LaporanBencanaResult` dan seluruh pemanggil tidak tersentuh.
 
 ## 2. `GET /api/v1/laporan-bencana/{id}`
 
